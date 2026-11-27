@@ -5,7 +5,7 @@
    Need the same demo data in another vault? `npm run seed`, then Settings → Restore Backup with `demo-backup.json` and PIN 123456.
 3. **Read:** `CLAUDE.md` (rules), `docs/architecture.md` (how the vault works), `docs/api-reference.md` (what screens can call).
 4. **Change something:** screens are in `frontend/app/`, components in `frontend/src/components/{auth,dashboard,records,shared}`, vault logic in `frontend/src/services/` (keep it React-Native-free so it stays testable).
-5. **Check:** `npm run typecheck && npm test` (3 known type errors are expected); `npm run test:backend` for the backend stub; or `/test-all` for the full pass including the browser smoke test.
+5. **Check:** `npm run typecheck && npm test` (1 known type error is expected); `npm run test:backend` for the backend stub; or `/test-all` for the full pass including the browser smoke test.
 6. **Ship:** `npm run deploy -- "message"` or `/deploy` — commits to `main`, pushes, waits for Vercel.
 
 ## Claude Code

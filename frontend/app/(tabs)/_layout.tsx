@@ -47,8 +47,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brandPrimary,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
-          backgroundColor: "rgba(255,255,255,0.78)",
-          borderTopColor: "rgba(255,255,255,0.9)",
+          backgroundColor: colors.tabBar,
+          borderTopColor: colors.tabBarBorder,
           ...(Platform.OS === "web"
             ? ({ height: 64, backdropFilter: "blur(20px) saturate(160%)", boxShadow: "0 -6px 24px rgba(37,99,235,0.06)" } as any)
             : {}),

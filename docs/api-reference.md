@@ -7,12 +7,13 @@ The app has no HTTP API. These are the modules screens call.
 |---|---|
 | `status` | `"loading" \| "needs_setup" \| "locked" \| "unlocked"` |
 | `data` | decrypted `VaultData` (one array per category), `null` while locked |
-| `settings`, `updateSettings(partial)` | biometric and hide-in-screenshots flags |
+| `settings`, `updateSettings(partial)` | `biometricEnabled`, `screenshotProtection`, `autoLockMinutes` (1–1440, default 5), `theme` (`system`/`light`/`dark`) |
 | `biometricAvailable` | device has enrolled biometrics |
 | `setupPin(pin)` | create a new vault (seeded with sample data) |
 | `unlockWithPin(pin)` → `boolean` | |
 | `unlockWithBiometric()` → `boolean` | |
-| `lock()` | clear key and data from memory |
+| `lock()` | clear key and data from memory (also used by Settings → Log Out) |
+| `markActive()` | resets the auto-lock timer (root view touches; web also listens for keys/scroll) |
 | `getRecord(category, id)` | |
 | `upsertRecord(category, record)` | add or replace; re-encrypts and saves |
 | `deleteRecord(category, id)` | |
@@ -43,6 +44,8 @@ The app has no HTTP API. These are the modules screens call.
 | `openBackup(backup, pin, fallbackSalt)` → data `\| null` | v1 backups use `fallbackSalt` |
 | `mergeVaults(current, restored)` → `{next, added, updated}` | adds missing records, replaces only older ones |
 | `restoreMessage(added, updated)` | user-facing result text |
+| `DEFAULT_SETTINGS`, `normalizeSettings(raw)` | settings defaults; repairs saved settings |
+| `isIdleExpired(lastActive, now, minutes)` | auto-lock check |
 
 ## `src/services/api.ts`
 `queryClient` — the app's only network boundary. Vault data must never be sent.
@@ -56,7 +59,7 @@ The app has no HTTP API. These are the modules screens call.
 ## `src/utils/`
 - `format.ts` — `formatCurrency`, `formatDate`, `formatRelativeTime`, `initials`
 - `helpers.ts` — `genId`, `allRecords(data)` (newest first), `favoriteRecords(data)`, type `VaultItem`
-- `validators.ts` — `PIN_LENGTH`, `isValidPin`, `sanitizePin`, `isWebsite`, `toWebUrl`, `isBlank`
+- `validators.ts` — `PIN_LENGTH`, `isValidPin`, `sanitizePin`, `isWebsite`, `toWebUrl`, `isBlank`, `AUTO_LOCK_PRESETS`, `parseAutoLockMinutes`, `formatMinutes`
 - `logger.ts` — `logger.debug|info|warn|error` (debug/info dev-only; key-like strings masked), `redact`
 
 ## `src/types/index.ts`
@@ -64,7 +67,9 @@ The app has no HTTP API. These are the modules screens call.
 
 ## Components
 - `components/dashboard` — `StatsGrid({stats})`, `RecentItems({items})`
-- `components/shared/ui.tsx` — `AppLogo`, `IconTile`, `GradientButton`, `SoftButton`, `OutlineButton`, `GlassRow`
+- `components/shared/OptionSheet` — single-choice bottom sheet (theme, session timeout)
+- `src/theme.ts` — `useTheme()`, `useThemePreference()`, `setThemePreference()`, `glass`, light + dark `themes`
+- `components/shared/ui.tsx — `AppLogo`, `IconTile`, `GradientButton`, `SoftButton`, `OutlineButton`, `GlassRow`
 
 ## Backend (unused stub)
 `GET /api/` → `{"message": "Hello World"}` · `POST /api/status {client_name}` · `GET /api/status`.

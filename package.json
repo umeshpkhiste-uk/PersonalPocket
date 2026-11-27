@@ -17,5 +17,12 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "expo": "^58.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
   }
 }

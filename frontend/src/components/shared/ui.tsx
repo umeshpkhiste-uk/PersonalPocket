@@ -77,7 +77,7 @@ export function SoftButton({ label, icon, onPress, testID, style, tint }: Button
     <Pressable
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [btnBase, glass, { backgroundColor: "rgba(219,234,254,0.7)", opacity: pressed ? 0.8 : 1 }, style]}
+      style={({ pressed }) => [btnBase, glass, { backgroundColor: colors.softButton, opacity: pressed ? 0.8 : 1 }, style]}
     >
       {icon ? <Ionicons name={icon as any} size={19} color={c} /> : null}
       <Text style={{ color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 16 }}>{label}</Text>
@@ -93,7 +93,7 @@ export function OutlineButton({ label, icon, onPress, testID, style }: ButtonPro
       testID={testID}
       style={({ pressed }) => [
         btnBase,
-        { borderWidth: 1.5, borderColor: colors.brandPrimary, backgroundColor: "rgba(255,255,255,0.55)", opacity: pressed ? 0.8 : 1 },
+        { borderWidth: 1.5, borderColor: colors.brandPrimary, backgroundColor: colors.outlineButton, opacity: pressed ? 0.8 : 1 },
         style,
       ]}
     >

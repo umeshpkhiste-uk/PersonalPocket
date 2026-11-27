@@ -233,7 +233,7 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 1,
     borderColor: colors.brandSecondary,
     borderStyle: "dashed",
-    backgroundColor: "rgba(255,255,255,0.4)",
+    backgroundColor: colors.dashedFill,
   },
   addFieldText: { color: colors.brandPrimary, fontFamily: fonts.semibold, fontSize: 14 },
   footer: {

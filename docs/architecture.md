@@ -23,7 +23,8 @@ imports, so they run under Node and are covered by `frontend/tests` (`npm test`)
 1. Setup: random 16-byte salt → `deriveKey(pin, salt)` (PBKDF2-SHA256, 15k iterations) → store `pp_salt` and `pp_verifier = sha256(key)`.
 2. Unlock: derive the key from the entered PIN; if `sha256(key)` matches the verifier, decrypt `pp_data` into memory.
 3. The key lives only in memory (`keyRef`). On web it is also kept in `sessionStorage` (`pp_web_session_key`) so a refresh doesn't log you out; closing the tab clears it.
-4. Lock clears the in-memory key and data.
+4. Lock (or Settings → Log Out) clears the in-memory key and data.
+5. Auto-lock: after `autoLockMinutes` (Settings → Session Timeout, default 5) without a touch, key press or scroll, the vault locks. On native the check also runs when the app returns to the foreground; on web the last-activity time is kept in `sessionStorage` (`pp_web_last_active`) so a refresh after the timeout asks for the PIN.
 
 ## Storage keys
 | Key | Contents |
@@ -31,9 +32,10 @@ imports, so they run under Node and are covered by `frontend/tests` (`npm test`)
 | `pp_salt` | PBKDF2 salt (hex) |
 | `pp_verifier` | `sha256(key)` — checks a PIN without decrypting |
 | `pp_data` | AES-encrypted JSON of all records |
-| `pp_settings` | biometric / hide-in-screenshots flags |
+| `pp_settings` | biometric, hide-in-screenshots, auto-lock minutes, theme |
 | `pp_biokey` | key copy in SecureStore, only if biometric unlock is on |
 | `pp_web_session_key` | web only, sessionStorage |
+| `pp_web_last_active` | web only, sessionStorage — last activity time for auto-lock |
 
 ## Backups
 `encrypted-backup-v2` JSON: `{ app, format, exportedAt, note, salt, cipher }`, where `cipher` is the vault AES-encrypted with the PIN at export time.

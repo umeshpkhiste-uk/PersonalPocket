@@ -2,15 +2,18 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ConfirmSheet } from "@/src/components/shared/ConfirmSheet";
+import { OptionSheet, type Option } from "@/src/components/shared/OptionSheet";
 import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { AppLogo, IconTile } from "@/src/components/shared/ui";
 import { useToast } from "@/src/components/shared/Toast";
 import { fonts } from "@/src/typography";
 import { glass, makeStyles, useTheme } from "@/src/theme";
+import type { ThemePreference } from "@/src/types";
+import { AUTO_LOCK_MAX, AUTO_LOCK_MIN, AUTO_LOCK_PRESETS, formatMinutes, parseAutoLockMinutes } from "@/src/utils/validators";
 import { useVault } from "@/src/vault/VaultContext";
 
 export default function Settings() {
@@ -21,6 +24,42 @@ export default function Settings() {
   const { settings, biometricAvailable, updateSettings, lock, exportVault, wipeAll } = useVault();
 
   const [wipeConfirm, setWipeConfirm] = useState(false);
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [timeoutOpen, setTimeoutOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
+  const [customMinutes, setCustomMinutes] = useState("");
+  const [customError, setCustomError] = useState("");
+
+  const minutes = settings.autoLockMinutes;
+  const isPreset = (AUTO_LOCK_PRESETS as readonly number[]).includes(minutes);
+  const timeoutOptions: Option<number>[] = AUTO_LOCK_PRESETS.map((m) => ({ value: m, label: formatMinutes(m) }));
+  if (!isPreset) timeoutOptions.push({ value: minutes, label: `${formatMinutes(minutes)} (custom)` });
+
+  const setTimeoutMinutes = async (m: number) => {
+    await updateSettings({ autoLockMinutes: m });
+    setTimeoutOpen(false);
+    setCustomMinutes("");
+    setCustomError("");
+    toast.show(`Auto-lock set to ${formatMinutes(m)}`, "success");
+  };
+
+  const applyCustom = () => {
+    const m = parseAutoLockMinutes(customMinutes);
+    if (m === null) return setCustomError(`Enter whole minutes from ${AUTO_LOCK_MIN} to ${AUTO_LOCK_MAX}.`);
+    setTimeoutMinutes(m);
+  };
+
+  const THEMES: Option<ThemePreference>[] = [
+    { value: "system", label: "System default", description: "Follow your device's light or dark mode", icon: "phone-portrait-outline" },
+    { value: "light", label: "Light", description: "Bright glass on soft blue", icon: "sunny-outline" },
+    { value: "dark", label: "Dark", description: "Easy on the eyes at night", icon: "moon-outline" },
+  ];
+  const themeLabel = THEMES.find((t) => t.value === settings.theme)?.label ?? "System default";
+
+  const onLogout = () => {
+    setLogoutConfirm(false);
+    lock();
+  };
 
   const onExport = async () => {
     const res = await exportVault();
@@ -81,9 +120,31 @@ export default function Settings() {
             />
           </Row>
           <Divider />
-          <NavRow icon="key-outline" tint="#16A34A" label="Change Master PIN" subtitle="Re-encrypts your vault with a new PIN" onPress={() => router.push("/change-pin")} testID="row-change-pin" />
+          <NavRow
+            icon="timer-outline"
+            tint="#0891B2"
+            label="Session Timeout"
+            subtitle={`Auto-lock after ${formatMinutes(minutes)} of inactivity`}
+            value={`${minutes} min`}
+            onPress={() => setTimeoutOpen(true)}
+            testID="row-session-timeout"
+          />
           <Divider />
-          <NavRow icon="lock-closed" tint="#2563EB" label="Lock Now" subtitle="Lock the vault immediately" onPress={lock} testID="row-lock-now" />
+          <NavRow icon="key-outline" tint="#16A34A" label="Change Master PIN" subtitle="Re-encrypts your vault with a new PIN" onPress={() => router.push("/change-pin")} testID="row-change-pin" />
+        </View>
+
+        {/* Appearance */}
+        <Text style={styles.sectionLabel}>Appearance</Text>
+        <View style={styles.group}>
+          <NavRow
+            icon="color-palette-outline"
+            tint="#7C3AED"
+            label="Theme"
+            subtitle={THEMES.find((t) => t.value === settings.theme)?.description}
+            value={themeLabel === "System default" ? "System" : themeLabel}
+            onPress={() => setThemeOpen(true)}
+            testID="row-theme"
+          />
         </View>
 
         {/* Data */}
@@ -106,6 +167,20 @@ export default function Settings() {
           <NavRow icon="help-circle-outline" tint="#4F46E5" label="Help & Support" onPress={() => router.push({ pathname: "/info", params: { page: "help" } })} testID="row-help" />
         </View>
 
+        {/* Account */}
+        <Text style={styles.sectionLabel}>Account</Text>
+        <View style={styles.group}>
+          <NavRow
+            icon="log-out-outline"
+            tint="#DC2626"
+            label="Log Out"
+            subtitle="Lock the vault and return to the PIN screen"
+            onPress={() => setLogoutConfirm(true)}
+            testID="row-logout"
+            danger
+          />
+        </View>
+
         <View style={styles.aboutCard}>
           <Ionicons name="shield-checkmark" size={26} color={colors.success} />
           <Text style={styles.aboutText}>
@@ -114,6 +189,67 @@ export default function Settings() {
           </Text>
         </View>
       </ScrollView>
+
+      <ConfirmSheet
+        visible={logoutConfirm}
+        destructive
+        icon="log-out-outline"
+        title="Log out of PersonalPocket?"
+        message={`You'll need your PIN${settings.biometricEnabled && biometricAvailable ? " or biometrics" : ""} to open your vault again. Your data stays encrypted on this device.`}
+        confirmLabel="Log Out"
+        onConfirm={onLogout}
+        onCancel={() => setLogoutConfirm(false)}
+      />
+
+      <OptionSheet
+        visible={timeoutOpen}
+        title="Session Timeout"
+        subtitle="Lock the vault automatically after this much time without a tap, scroll or key press."
+        options={timeoutOptions}
+        selected={minutes}
+        onSelect={setTimeoutMinutes}
+        onClose={() => {
+          setTimeoutOpen(false);
+          setCustomError("");
+        }}
+        testID="timeout-sheet"
+      >
+        <Text style={styles.customLabel}>Custom (minutes)</Text>
+        <View style={styles.customRow}>
+          <TextInput
+            style={[styles.customInput, customError ? { borderColor: colors.error } : null]}
+            value={customMinutes}
+            onChangeText={(v) => {
+              setCustomMinutes(v.replace(/\D/g, "").slice(0, 4));
+              setCustomError("");
+            }}
+            onSubmitEditing={applyCustom}
+            placeholder={`${AUTO_LOCK_MIN}–${AUTO_LOCK_MAX}`}
+            placeholderTextColor={colors.muted}
+            keyboardType="number-pad"
+            maxLength={4}
+            accessibilityLabel="Custom timeout in minutes"
+            testID="timeout-custom-input"
+          />
+          <Pressable onPress={applyCustom} style={({ pressed }) => [styles.customBtn, pressed && { opacity: 0.8 }]} testID="timeout-custom-apply">
+            <Text style={styles.customBtnText}>Set</Text>
+          </Pressable>
+        </View>
+        {customError ? <Text style={styles.customError}>{customError}</Text> : null}
+      </OptionSheet>
+
+      <OptionSheet
+        visible={themeOpen}
+        title="Theme"
+        options={THEMES}
+        selected={settings.theme}
+        onSelect={async (t) => {
+          await updateSettings({ theme: t });
+          setThemeOpen(false);
+        }}
+        onClose={() => setThemeOpen(false)}
+        testID="theme-sheet"
+      />
 
       <ConfirmSheet
         visible={wipeConfirm}
@@ -137,6 +273,7 @@ function NavRow({
   onPress,
   testID,
   danger,
+  value,
 }: {
   icon: string;
   tint: string;
@@ -145,12 +282,15 @@ function NavRow({
   onPress: () => void;
   testID?: string;
   danger?: boolean;
+  /** Current value shown before the chevron. */
+  value?: string;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
   return (
-    <Pressable style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]} onPress={onPress} testID={testID}>
+    <Pressable style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]} onPress={onPress} testID={testID} accessibilityRole="button" accessibilityLabel={value ? `${label}, ${value}` : label}>
       <RowInner icon={icon} tint={tint} label={label} subtitle={subtitle} danger={danger} />
+      {value ? <Text style={styles.rowValue}>{value}</Text> : null}
       <Ionicons name="chevron-forward" size={18} color={danger ? colors.error : colors.muted} />
     </Pressable>
   );
@@ -209,8 +349,8 @@ const useStyles = makeStyles((colors) => ({
   header: { paddingHorizontal: 16, paddingBottom: 4, alignItems: "center" },
   title: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 22 },
   hero: { alignItems: "center", gap: 4, paddingVertical: 8 },
-  onPill: { backgroundColor: "rgba(22,163,74,0.12)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  onPillText: { color: "#15803D", fontFamily: fonts.semibold, fontSize: 12 },
+  onPill: { backgroundColor: colors.successPill, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  onPillText: { color: colors.onSuccessPill, fontFamily: fonts.semibold, fontSize: 12 },
   heroName: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 20, marginTop: 8 },
   heroVersion: { color: colors.muted, fontFamily: fonts.medium, fontSize: 13 },
   content: { paddingHorizontal: 16, paddingTop: 8, gap: 10 },
@@ -236,18 +376,35 @@ const useStyles = makeStyles((colors) => ({
   rowLabel: { color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 15 },
   rowLabelDanger: { color: colors.error },
   rowSubtitle: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12, marginTop: 1 },
+  rowValue: { color: colors.brandPrimary, fontFamily: fonts.semibold, fontSize: 13 },
+  customLabel: { color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 14, marginTop: 16 },
+  customRow: { flexDirection: "row", gap: 10, marginTop: 8 },
+  customInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    color: colors.onSurface,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+  },
+  customBtn: { backgroundColor: colors.brandSecondary, borderRadius: 12, paddingHorizontal: 22, justifyContent: "center" },
+  customBtnText: { color: colors.onBrandPrimary, fontFamily: fonts.semibold, fontSize: 15 },
+  customError: { color: colors.error, fontFamily: fonts.medium, fontSize: 12.5, marginTop: 6 },
   divider: { height: 1, backgroundColor: colors.divider, marginLeft: 64 },
   aboutCard: {
     ...glass,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "rgba(220,252,231,0.6)",
+    backgroundColor: colors.successSoft,
     borderRadius: 20,
     padding: 16,
     marginTop: 20,
   },
-  aboutText: { flex: 1, color: "#166534", fontFamily: fonts.regular, fontSize: 13, lineHeight: 19 },
+  aboutText: { flex: 1, color: colors.onSuccessSoft, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19 },
 }));
 
 function Divider() {

@@ -28,3 +28,21 @@ export function toWebUrl(value: string): string {
 export function isBlank(value: unknown): boolean {
   return value === undefined || value === null || String(value).trim() === "";
 }
+
+// Session timeout (auto-lock), in whole minutes.
+export const AUTO_LOCK_PRESETS = [1, 2, 5, 10, 15, 30, 60] as const;
+export const AUTO_LOCK_MIN = 1;
+export const AUTO_LOCK_MAX = 1440; // 24 hours
+
+/** Parses a typed minutes value; null if it isn't a whole number from 1 to 1440. */
+export function parseAutoLockMinutes(input: string | number): number | null {
+  const text = String(input).trim();
+  if (!/^\d+$/.test(text)) return null;
+  const n = Number(text);
+  return n >= AUTO_LOCK_MIN && n <= AUTO_LOCK_MAX ? n : null;
+}
+
+export function formatMinutes(n: number): string {
+  if (n % 60 === 0 && n >= 60) return n === 60 ? "1 hour" : `${n / 60} hours`;
+  return n === 1 ? "1 minute" : `${n} minutes`;
+}

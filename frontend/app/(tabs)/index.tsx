@@ -157,7 +157,7 @@ const useStyles = makeStyles((colors) => ({
   // Sits 16px above the tab bar, aligned with the cards' right edge (content padding 18).
   fab: { position: "absolute", right: 18, borderRadius: 28, boxShadow: "0 10px 24px rgba(37,99,235,0.4)" } as any,
   fabInner: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
-  backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.45)" },
+  backdrop: { flex: 1, backgroundColor: colors.backdrop },
   sheet: {
     position: "absolute",
     left: 0,

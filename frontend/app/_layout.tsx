@@ -52,7 +52,7 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
   const { width, height } = useWindowDimensions();
   if (Platform.OS !== "web" || width < PHONE_W + 48) return <>{children}</>;
   return (
-    <View style={{ flex: 1, backgroundColor: colors.brandTertiary, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ flex: 1, backgroundColor: colors.pageBg, alignItems: "center", justifyContent: "center" }}>
       <View
         nativeID={PHONE_FRAME_ID}
         style={{
@@ -73,10 +73,18 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Dark icons on the light theme, light icons on the dark theme (lock screens set their own).
+function ThemedStatusBar() {
+  const { scheme } = useTheme();
+  return <StatusBar style={scheme === "dark" ? "light" : "dark"} />;
+}
+
 function RootNavigator() {
   const { colors } = useTheme();
+  const { markActive } = useVault();
+  // Any touch counts as activity for the auto-lock timer (web also listens for keys/scroll in VaultContext).
   return (
-    <View style={{ flex: 1, backgroundColor: colors.surfaceSolid }}>
+    <View style={{ flex: 1, backgroundColor: colors.surfaceSolid }} onTouchStart={markActive}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surfaceSolid } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="setup" />
@@ -113,7 +121,7 @@ export default function RootLayout() {
             <KeyboardProvider>
               <VaultProvider>
                 <ToastProvider>
-                  <StatusBar style="auto" />
+                  <ThemedStatusBar />
                   <PhoneFrame>
                     <RootNavigator />
                   </PhoneFrame>

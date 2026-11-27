@@ -230,7 +230,7 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: 48,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.85)",
+    backgroundColor: colors.glassStrong,
     marginBottom: 6,
   },
   heroInitials: { fontFamily: fonts.bold, fontSize: 32 },

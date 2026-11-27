@@ -59,7 +59,7 @@ export function ConfirmSheet({
 }
 
 const useStyles = makeStyles((colors) => ({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)" },
+  backdrop: { flex: 1, backgroundColor: colors.backdrop },
   sheet: {
     position: "absolute",
     left: 0,
@@ -82,7 +82,7 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: "center",
     marginBottom: 4,
   },
-  iconCircleDanger: { backgroundColor: "#FBEAEA" },
+  iconCircleDanger: { backgroundColor: colors.dangerSoft },
   title: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 19, textAlign: "center" },
   message: { color: colors.muted, fontFamily: fonts.regular, fontSize: 14, textAlign: "center", lineHeight: 20, marginBottom: 8 },
   confirmBtn: {
@@ -92,7 +92,7 @@ const useStyles = makeStyles((colors) => ({
     paddingVertical: 15,
     alignItems: "center",
   },
-  confirmBtnDanger: { backgroundColor: colors.error },
+  confirmBtnDanger: { backgroundColor: colors.dangerButton },
   confirmText: { color: colors.onBrandPrimary, fontFamily: fonts.semibold, fontSize: 16 },
   cancelBtn: { width: "100%", paddingVertical: 14, alignItems: "center" },
   cancelText: { color: colors.muted, fontFamily: fonts.medium, fontSize: 15 },

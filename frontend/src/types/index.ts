@@ -12,9 +12,14 @@ export type {
 
 export type VaultStatus = "loading" | "needs_setup" | "locked" | "unlocked";
 
+export type ThemePreference = "system" | "light" | "dark";
+
 export interface VaultSettings {
   biometricEnabled: boolean;
   screenshotProtection: boolean;
+  /** Lock after this many minutes without any tap, scroll or key press. */
+  autoLockMinutes: number;
+  theme: ThemePreference;
 }
 
 /** Result of a user action that can fail with a message to show. */

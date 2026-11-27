@@ -24,7 +24,7 @@ Expo 57 + React Native + expo-router, shipped to the web on Vercel and to Androi
 ## Commands
 At the repo root: `npm run dev | typecheck | lint | test | test:backend | build:web | seed | deploy`. In `frontend/`:
 - Dev server: `npx expo start --web --port 8081` (do not set `CI=1`, it disables file watching)
-- Type check: `npm run typecheck` (3 known pre-existing errors: PrivacyCover `absoluteFillObject`, `theme.ts` useTheme typing)
+- Type check: `npm run typecheck` (1 known pre-existing error: PrivacyCover `absoluteFillObject`)
 - Tests: `npm test` (Node 22+, no extra deps; see `.claude/skills/test-writer`)
 - Lint: `npm run lint` (3 known pre-existing errors in VaultContext.tsx from the React Compiler rules)
 - Web build (what Vercel runs): `npx expo export --platform web`
@@ -39,6 +39,7 @@ At the repo root: `npm run dev | typecheck | lint | test | test:backend | build:
 - New components go in `components/auth|dashboard|records|shared`; imports use the `@/src/...` alias.
 - Vault logic goes in `services/` (RN-free, tested); `VaultContext` only wires state and storage to it.
 - Log only through `src/utils/logger.ts`; validate input with `src/utils/validators.ts`.
+- Colours come from theme tokens (light + dark in `src/theme.ts`); never hardcode a surface/text colour, or dark mode breaks.
 
 ## Shipping
 After any change: commit to `main`, push, and confirm the Vercel deploy is live at

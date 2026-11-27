@@ -14,13 +14,16 @@ import {
   useRef,
   useState,
 } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 
 import { createPinCredentials, isKeyValid, keyForPin } from "@/src/services/auth";
 import { deriveKey } from "@/src/services/crypto";
 import {
   buildBackup,
+  DEFAULT_SETTINGS,
+  isIdleExpired,
   mergeVaults,
+  normalizeSettings,
   openBackup,
   openVault,
   parseBackup,
@@ -29,6 +32,7 @@ import {
   STORAGE_KEYS,
 } from "@/src/services/database";
 import { storage } from "@/src/services/storage";
+import { setThemePreference } from "@/src/theme";
 import type { ActionResult, VaultSettings, VaultStatus } from "@/src/types";
 import { genId } from "@/src/utils/helpers";
 import { buildSampleData, Category, VaultData, VaultRecord } from "@/src/vault/schema";
@@ -42,6 +46,7 @@ const {
   data: K_DATA,
   settings: K_SETTINGS,
   webSession: K_WEB_SESSION,
+  webLastActive: K_WEB_LAST_ACTIVE,
 } = STORAGE_KEYS;
 
 // Web only: a page refresh reruns the whole app, wiping keyRef (plain JS
@@ -62,16 +67,31 @@ function webSessionSetKey(key: string | null) {
   if (Platform.OS !== "web" || typeof window === "undefined") return;
   try {
     if (key) window.sessionStorage.setItem(K_WEB_SESSION, key);
-    else window.sessionStorage.removeItem(K_WEB_SESSION);
+    else {
+      window.sessionStorage.removeItem(K_WEB_SESSION);
+      window.sessionStorage.removeItem(K_WEB_LAST_ACTIVE);
+    }
   } catch {
     /* ignore (private browsing, storage disabled, etc.) */
   }
 }
-
-const DEFAULT_SETTINGS: VaultSettings = {
-  biometricEnabled: true,
-  screenshotProtection: true,
-};
+// Last activity time, so a refresh after the auto-lock time doesn't reopen the vault.
+function webSessionGetLastActive(): number {
+  if (Platform.OS !== "web" || typeof window === "undefined") return 0;
+  try {
+    return Number(window.sessionStorage.getItem(K_WEB_LAST_ACTIVE)) || 0;
+  } catch {
+    return 0;
+  }
+}
+function webSessionSetLastActive(t: number) {
+  if (Platform.OS !== "web" || typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(K_WEB_LAST_ACTIVE, String(t));
+  } catch {
+    /* ignore */
+  }
+}
 
 interface VaultContextValue {
   status: VaultStatus;
@@ -82,6 +102,8 @@ interface VaultContextValue {
   unlockWithPin: (pin: string) => Promise<boolean>;
   unlockWithBiometric: () => Promise<boolean>;
   lock: () => void;
+  /** Call on user activity; resets the auto-lock timer. */
+  markActive: () => void;
   getRecord: (category: Category, id: string) => VaultRecord | undefined;
   upsertRecord: (category: Category, record: VaultRecord) => Promise<void>;
   deleteRecord: (category: Category, id: string) => Promise<void>;
@@ -115,13 +137,8 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       setBiometricAvailable(Boolean(hasHardware && enrolled));
 
       const savedSettings = await storage.getItem<string>(K_SETTINGS, "");
-      if (savedSettings) {
-        try {
-          setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) });
-        } catch {
-          /* keep defaults */
-        }
-      }
+      const loadedSettings = normalizeSettings(savedSettings);
+      setSettings(loadedSettings);
 
       const salt = await storage.secureGet<string>(K_SALT, "");
       if (!salt) {
@@ -130,7 +147,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       }
 
       const sessionKey = webSessionGetKey();
-      if (sessionKey) {
+      if (sessionKey && isIdleExpired(webSessionGetLastActive(), Date.now(), loadedSettings.autoLockMinutes)) {
+        webSessionSetKey(null); // idle past the auto-lock time before this refresh
+      } else if (sessionKey) {
         const verifier = (await storage.secureGet<string>(K_VERIFIER, "")) ?? "";
         if (isKeyValid(sessionKey, verifier)) {
           await finishUnlock(sessionKey);
@@ -140,6 +159,23 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       }
       setStatus("locked");
     })();
+  }, []);
+
+  // ---- theme ------------------------------------------------------------------
+  useEffect(() => {
+    setThemePreference(settings.theme);
+  }, [settings.theme]);
+
+  // ---- session timeout (auto-lock) ---------------------------------------------
+  const lastActiveRef = useRef(Date.now());
+  const lastWriteRef = useRef(0);
+  const markActive = useCallback(() => {
+    const now = Date.now();
+    lastActiveRef.current = now;
+    if (now - lastWriteRef.current > 5_000) {
+      lastWriteRef.current = now;
+      webSessionSetLastActive(now);
+    }
   }, []);
 
   // ---- screenshot protection ---------------------------------------------
@@ -239,6 +275,33 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     setData(null);
     setStatus((s) => (s === "unlocked" ? "locked" : s));
   }, []);
+
+  // Locks after `autoLockMinutes` without activity. Native timers pause in the background,
+  // so the check also runs when the app returns to the foreground.
+  useEffect(() => {
+    if (status !== "unlocked") return;
+    markActive();
+    const minutes = settings.autoLockMinutes;
+    const check = () => {
+      if (isIdleExpired(lastActiveRef.current, Date.now(), minutes)) lock();
+    };
+    const timer = setInterval(check, 5_000);
+    const appState = AppState.addEventListener("change", (s) => s === "active" && check());
+    const events = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
+    const onWeb = Platform.OS === "web" && typeof window !== "undefined";
+    if (onWeb) {
+      events.forEach((e) => window.addEventListener(e, markActive, { passive: true, capture: true }));
+      document.addEventListener("visibilitychange", check);
+    }
+    return () => {
+      clearInterval(timer);
+      appState.remove();
+      if (onWeb) {
+        events.forEach((e) => window.removeEventListener(e, markActive, { capture: true }));
+        document.removeEventListener("visibilitychange", check);
+      }
+    };
+  }, [status, settings.autoLockMinutes, lock, markActive]);
 
   // ---- CRUD ---------------------------------------------------------------
   const getRecord = useCallback(
@@ -405,6 +468,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     unlockWithPin,
     unlockWithBiometric,
     lock,
+    markActive,
     getRecord,
     upsertRecord,
     deleteRecord,

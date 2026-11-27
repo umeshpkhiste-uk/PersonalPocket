@@ -1,6 +1,7 @@
 // The vault "database": storage keys, sealing/opening the encrypted vault, backup files and restore merging.
 // Pure functions (no React Native) so they can be tested under Node; VaultContext does the I/O.
-import type { ActionResult, BackupFile } from "../types";
+import type { ActionResult, BackupFile, VaultSettings } from "../types";
+import { parseAutoLockMinutes } from "../utils/validators";
 import { emptyData, type Category, type VaultData } from "../vault/schema";
 import { decryptString, deriveKey, encryptString } from "./crypto";
 
@@ -11,7 +12,36 @@ export const STORAGE_KEYS = {
   data: "pp_data",
   settings: "pp_settings",
   webSession: "pp_web_session_key",
+  webLastActive: "pp_web_last_active",
 } as const;
+
+export const DEFAULT_SETTINGS: VaultSettings = {
+  biometricEnabled: true,
+  screenshotProtection: true,
+  autoLockMinutes: 5,
+  theme: "system",
+};
+
+/** Saved settings merged over defaults; bad or missing values fall back to the default. */
+export function normalizeSettings(raw: string | null | undefined): VaultSettings {
+  let p: any = {};
+  try {
+    p = raw ? JSON.parse(raw) : {};
+  } catch {
+    p = {};
+  }
+  return {
+    biometricEnabled: typeof p.biometricEnabled === "boolean" ? p.biometricEnabled : DEFAULT_SETTINGS.biometricEnabled,
+    screenshotProtection: typeof p.screenshotProtection === "boolean" ? p.screenshotProtection : DEFAULT_SETTINGS.screenshotProtection,
+    autoLockMinutes: parseAutoLockMinutes(p.autoLockMinutes ?? "") ?? DEFAULT_SETTINGS.autoLockMinutes,
+    theme: p.theme === "light" || p.theme === "dark" || p.theme === "system" ? p.theme : DEFAULT_SETTINGS.theme,
+  };
+}
+
+/** True when the vault has been idle for at least the auto-lock time. */
+export function isIdleExpired(lastActive: number, now: number, minutes: number): boolean {
+  return now - lastActive >= minutes * 60_000;
+}
 
 /** Fills in any category missing from older vaults. */
 export function normalizeVault(parsed: Partial<VaultData> | null | undefined): VaultData {

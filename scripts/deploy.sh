@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 msg=${1:?usage: scripts/deploy.sh "commit message"}
 [ "$(git branch --show-current)" = main ] || { echo "Not on main"; exit 1; }
 errors=$(cd frontend && npx tsc --noEmit | grep -c "error TS" || true)
-[ "$errors" -le 3 ] || { echo "Type check: $errors errors (3 known). Fix the new ones first."; exit 1; }
+[ "$errors" -le 1 ] || { echo "Type check: $errors errors (1 known). Fix the new ones first."; exit 1; }
 (cd frontend && npm test)
 git add -A
 git diff --cached --quiet && { echo "Nothing to commit"; exit 0; }

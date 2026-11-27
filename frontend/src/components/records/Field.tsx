@@ -160,7 +160,7 @@ const useStyles = makeStyles((colors) => ({
   selectInput: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   selectText: { color: colors.onSurface, fontFamily: fonts.regular, fontSize: 15 },
   placeholder: { color: colors.muted },
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
+  backdrop: { flex: 1, backgroundColor: colors.backdrop },
   selectSheet: {
     position: "absolute",
     bottom: 0,
