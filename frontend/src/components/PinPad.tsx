@@ -1,6 +1,6 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { useEffect } from "react";
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useEffect, useState } from "react";
+import { LayoutChangeEvent, Platform, Pressable, Text, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import Animated, {
   useAnimatedStyle,
@@ -22,6 +22,33 @@ interface PinPadProps {
   showBiometric?: boolean;
   onBiometric?: () => void;
   disabled?: boolean;
+  keySize?: number;
+}
+
+const MAX_KEY = 76;
+const MIN_KEY = 52; // still above the 44px minimum touch target
+const colGap = (k: number) => Math.round(k * 0.35);
+const rowGap = (k: number) => Math.round(k * 0.18);
+const dotsGap = (k: number) => (k < 70 ? 18 : 28);
+
+// Sizes the PIN pad to the space its screen really has (phone, or the desktop phone frame),
+// instead of guessing from the window. Wire onRootLayout/onTopLayout to the screen's root and header.
+export function usePinPadFit(bottomPadding: number) {
+  const [root, setRoot] = useState({ w: 0, h: 0 });
+  const [topH, setTopH] = useState(0);
+  let keySize = MAX_KEY;
+  if (root.h && topH) {
+    const avail = root.h - topH - bottomPadding - 16; // 16 = minimum breathing room above the dots
+    const byHeight = (avail - 14 - 18) / (4 + 3 * 0.18);
+    const byWidth = (root.w - 40) / (3 + 2 * 0.35);
+    keySize = Math.max(MIN_KEY, Math.min(MAX_KEY, Math.floor(Math.min(byHeight, byWidth))));
+  }
+  return {
+    keySize,
+    short: root.h > 0 && root.h < 700,
+    onRootLayout: (e: LayoutChangeEvent) => setRoot({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }),
+    onTopLayout: (e: LayoutChangeEvent) => setTopH(e.nativeEvent.layout.height),
+  };
 }
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "bio", "0", "del"];
@@ -34,13 +61,13 @@ export function PinPad({
   showBiometric,
   onBiometric,
   disabled,
+  keySize = MAX_KEY,
 }: PinPadProps) {
   const styles = useStyles();
   const { colors } = useTheme();
   const shake = useSharedValue(0);
-  // Short screens (small phones, laptop-sized phone frame) need a tighter pad so the 0 row stays visible.
-  const compact = useWindowDimensions().height < 760;
-  const keySize = compact ? { width: 64, height: 64, borderRadius: 32 } : null;
+  const k = keySize;
+  const keyDims = { width: k, height: k, borderRadius: k / 2 };
 
   useEffect(() => {
     if (errorSignal > 0) {
@@ -74,17 +101,17 @@ export function PinPad({
   };
 
   return (
-    <View style={[styles.container, compact && { gap: 20 }]}>
+    <View style={[styles.container, { gap: dotsGap(k) }]}>
       <Animated.View style={[styles.dotsRow, dotsStyle]} testID="pin-dots">
         {Array.from({ length: PIN_LENGTH }).map((_, i) => (
           <View key={i} style={[styles.dot, i < pin.length && styles.dotFilled]} />
         ))}
       </Animated.View>
 
-      <View style={[styles.pad, compact && { width: 240, rowGap: 10 }]}>
+      <View style={[styles.pad, { width: 3 * k + 2 * colGap(k), rowGap: rowGap(k) }]}>
         {KEYS.map((key) => {
           if (key === "bio" && !showBiometric) {
-            return <View key={key} style={[styles.key, keySize]} />;
+            return <View key={key} style={[styles.key, keyDims]} />;
           }
           return (
             <Pressable
@@ -92,7 +119,7 @@ export function PinPad({
               testID={`pin-key-${key}`}
               onPress={() => press(key)}
               disabled={disabled}
-              style={({ pressed }) => [styles.key, keySize, pressed && key !== "bio" && key !== "del" && styles.keyPressed]}
+              style={({ pressed }) => [styles.key, keyDims, pressed && key !== "bio" && key !== "del" && styles.keyPressed]}
               accessibilityRole="button"
               accessibilityLabel={key === "del" ? "Delete" : key === "bio" ? "Biometric unlock" : `Digit ${key}`}
             >
@@ -101,7 +128,7 @@ export function PinPad({
               ) : key === "bio" ? (
                 <Ionicons name="finger-print" size={28} color={colors.brandSecondary} />
               ) : (
-                <Text style={styles.keyText}>{key}</Text>
+                <Text style={[styles.keyText, { fontSize: Math.round(k * 0.37) }]}>{key}</Text>
               )}
             </Pressable>
           );

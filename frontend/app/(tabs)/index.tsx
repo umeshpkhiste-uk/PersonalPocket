@@ -98,7 +98,7 @@ export default function Home() {
           <Ionicons name={meta.icon as any} size={22} color={colors.brandPrimary} />
         </View>
         <View style={styles.tileBody}>
-          <Text style={styles.tileTitle} numberOfLines={1}>{meta.title}</Text>
+          <Text style={styles.tileTitle} numberOfLines={2}>{meta.title}</Text>
           <Text style={styles.tileSubtitle} numberOfLines={1}>
             {n > 0 ? `Tap to view all` : "No items yet"}
           </Text>
