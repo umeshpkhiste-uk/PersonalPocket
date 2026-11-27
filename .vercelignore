@@ -1,12 +1,14 @@
 # Not needed for the web build — speeds up Vercel's source upload.
-backend/
-store/
-memory/
-test_reports/
-tests/
-test_result.md
-docs/
-.claude/
-CLAUDE.md
-scripts/
-.env.example
+# Leading "/" anchors each rule to the repo root (an unanchored "scripts/" would also drop frontend/scripts/, which npm install needs).
+/backend/
+/store/
+/memory/
+/test_reports/
+/tests/
+/test_result.md
+/docs/
+/.claude/
+/CLAUDE.md
+/scripts/
+/.env.example
+/frontend/tests/
