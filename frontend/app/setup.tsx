@@ -2,7 +2,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PIN_LENGTH, PinPad } from "@/src/components/PinPad";
@@ -50,7 +50,7 @@ export default function Setup() {
   return (
     <LinearGradient colors={[colors.brandSecondary, colors.brandPrimary, colors.surfaceInverse]} style={styles.bg}>
       <StatusBar style="light" />
-      <View style={[styles.top, { paddingTop: insets.top + 36 }]}>
+      <View style={[styles.top, { paddingTop: insets.top + (useWindowDimensions().height < 760 ? 16 : 36) }]}>
         <View style={styles.logo}>
           <Ionicons name="shield-checkmark" size={34} color={colors.onBrandPrimary} />
         </View>

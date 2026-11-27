@@ -2,7 +2,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PinPad } from "@/src/components/PinPad";
@@ -51,7 +51,7 @@ export default function Unlock() {
   return (
     <LinearGradient colors={[colors.brandSecondary, colors.brandPrimary, colors.surfaceInverse]} style={styles.bg}>
       <StatusBar style="light" />
-      <View style={[styles.top, { paddingTop: insets.top + 48 }]}>
+      <View style={[styles.top, { paddingTop: insets.top + (useWindowDimensions().height < 760 ? 16 : 48) }]}>
         <View style={styles.logo}>
           <Ionicons name="lock-closed" size={34} color={colors.onBrandPrimary} />
         </View>

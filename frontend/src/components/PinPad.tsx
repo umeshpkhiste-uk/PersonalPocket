@@ -1,6 +1,6 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { useEffect } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import Animated, {
   useAnimatedStyle,
@@ -38,6 +38,9 @@ export function PinPad({
   const styles = useStyles();
   const { colors } = useTheme();
   const shake = useSharedValue(0);
+  // Short screens (small phones, laptop-sized phone frame) need a tighter pad so the 0 row stays visible.
+  const compact = useWindowDimensions().height < 760;
+  const keySize = compact ? { width: 64, height: 64, borderRadius: 32 } : null;
 
   useEffect(() => {
     if (errorSignal > 0) {
@@ -71,17 +74,17 @@ export function PinPad({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, compact && { gap: 20 }]}>
       <Animated.View style={[styles.dotsRow, dotsStyle]} testID="pin-dots">
         {Array.from({ length: PIN_LENGTH }).map((_, i) => (
           <View key={i} style={[styles.dot, i < pin.length && styles.dotFilled]} />
         ))}
       </Animated.View>
 
-      <View style={styles.pad}>
+      <View style={[styles.pad, compact && { width: 240, rowGap: 10 }]}>
         {KEYS.map((key) => {
           if (key === "bio" && !showBiometric) {
-            return <View key={key} style={styles.key} />;
+            return <View key={key} style={[styles.key, keySize]} />;
           }
           return (
             <Pressable
@@ -89,7 +92,7 @@ export function PinPad({
               testID={`pin-key-${key}`}
               onPress={() => press(key)}
               disabled={disabled}
-              style={({ pressed }) => [styles.key, pressed && key !== "bio" && key !== "del" && styles.keyPressed]}
+              style={({ pressed }) => [styles.key, keySize, pressed && key !== "bio" && key !== "del" && styles.keyPressed]}
               accessibilityRole="button"
               accessibilityLabel={key === "del" ? "Delete" : key === "bio" ? "Biometric unlock" : `Digit ${key}`}
             >
