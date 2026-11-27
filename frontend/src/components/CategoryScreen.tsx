@@ -1,4 +1,5 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, Platform, Pressable, Text, View } from "react-native";
@@ -7,9 +8,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChipRow } from "@/src/components/ChipRow";
 import { EmptyState } from "@/src/components/EmptyState";
 import { RecordCard } from "@/src/components/RecordCard";
+import { ScreenBackground } from "@/src/components/ScreenBackground";
 import { SearchBar } from "@/src/components/SearchBar";
 import { fonts } from "@/src/typography";
-import { makeStyles, useTheme } from "@/src/theme";
+import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
 import { usesNativeTabs } from "@/src/navigation";
 import {
   CATEGORY_META,
@@ -72,11 +74,12 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
 
   return (
     <View style={styles.screen}>
+      <ScreenBackground />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <View style={styles.titleRow}>
           {showBack ? (
             <Pressable onPress={() => router.back()} style={styles.lockBtn} hitSlop={8} testID="category-back">
-              <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
+              <Ionicons name="arrow-back" size={22} color={colors.onSurface} />
             </Pressable>
           ) : null}
           <Text style={[styles.title, showBack && styles.titleWithBack]}>{meta.title}</Text>
@@ -138,7 +141,9 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
         ]}
         testID="add-record-fab"
       >
-        <Ionicons name="add" size={28} color={colors.onBrandPrimary} />
+        <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fabInner}>
+          <Ionicons name="add" size={30} color="#FFFFFF" />
+        </LinearGradient>
       </Pressable>
     </View>
   );
@@ -146,32 +151,19 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
 
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
-  header: { paddingHorizontal: 16, paddingBottom: 12, gap: 14, backgroundColor: colors.surface },
+  header: { paddingHorizontal: 16, paddingBottom: 12, gap: 14 },
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   title: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 30 },
   titleWithBack: { flex: 1, fontSize: 22 },
   lockBtn: {
+    ...glass,
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.brandTertiary,
     alignItems: "center",
     justifyContent: "center",
   },
   list: { paddingHorizontal: 16 },
-  fab: {
-    position: "absolute",
-    right: 20,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: colors.brandPrimary,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: colors.brandPrimary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 6,
-  },
+  fab: { position: "absolute", right: 20, borderRadius: 30, boxShadow: "0 10px 24px rgba(37,99,235,0.4)" } as any,
+  fabInner: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
 }));

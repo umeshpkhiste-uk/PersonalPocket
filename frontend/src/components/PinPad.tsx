@@ -124,7 +124,7 @@ export function PinPad({
               accessibilityLabel={key === "del" ? "Delete" : key === "bio" ? "Biometric unlock" : `Digit ${key}`}
             >
               {key === "del" ? (
-                <Ionicons name="backspace-outline" size={26} color={colors.onSurface} />
+                <Ionicons name="backspace-outline" size={26} color={colors.onBrandPrimary} />
               ) : key === "bio" ? (
                 <Ionicons name="finger-print" size={28} color={colors.brandSecondary} />
               ) : (

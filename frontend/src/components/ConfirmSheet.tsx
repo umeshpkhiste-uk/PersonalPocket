@@ -65,7 +65,7 @@ const useStyles = makeStyles((colors) => ({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: colors.sheet,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,

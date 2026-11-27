@@ -62,7 +62,7 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
           borderWidth: 10,
           borderColor: colors.surfaceInverse,
           overflow: "hidden",
-          backgroundColor: colors.surface,
+          backgroundColor: colors.surfaceSolid,
           boxShadow: "0 30px 80px rgba(10, 66, 80, 0.25)",
           transform: "translateZ(0)", // contain position:fixed overlays (sheets, toasts) inside the frame
         }}
@@ -76,8 +76,8 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
 function RootNavigator() {
   const { colors } = useTheme();
   return (
-    <View style={{ flex: 1, backgroundColor: colors.surface }}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
+    <View style={{ flex: 1, backgroundColor: colors.surfaceSolid }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surfaceSolid } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="setup" />
         <Stack.Screen name="unlock" />

@@ -56,19 +56,22 @@ export interface SubtypeDef {
   icon: string;
 }
 
+// tint: accent colour for the category's icon (the icon tile uses it at ~12% opacity).
 export const CATEGORY_META: Record<
   Category,
-  { title: string; singular: string; icon: string }
+  { title: string; singular: string; icon: string; tint: string }
 > = {
-  credentials: { title: "Credentials", singular: "Credential", icon: "key-outline" },
-  banking: { title: "Banking", singular: "Bank Record", icon: "business-outline" },
-  investments: { title: "Investments", singular: "Investment", icon: "trending-up-outline" },
-  loans: { title: "Loans", singular: "Loan", icon: "cash-outline" },
-  notes: { title: "Secure Notes", singular: "Note", icon: "document-text-outline" },
-  api_keys: { title: "API & SSH Keys", singular: "Key", icon: "code-slash-outline" },
-  identity: { title: "Identity & IDs", singular: "ID", icon: "person-circle-outline" },
-  licenses: { title: "Software Licenses", singular: "License", icon: "ribbon-outline" },
+  credentials: { title: "Credentials", singular: "Credential", icon: "key-outline", tint: "#2563EB" },
+  banking: { title: "Banking", singular: "Bank Record", icon: "business-outline", tint: "#4F46E5" },
+  investments: { title: "Investments", singular: "Investment", icon: "trending-up-outline", tint: "#16A34A" },
+  loans: { title: "Loans", singular: "Loan", icon: "cash-outline", tint: "#EA580C" },
+  notes: { title: "Secure Notes", singular: "Note", icon: "document-text-outline", tint: "#7C3AED" },
+  api_keys: { title: "API & SSH Keys", singular: "Key", icon: "code-slash-outline", tint: "#0891B2" },
+  identity: { title: "Identity & IDs", singular: "ID", icon: "person-circle-outline", tint: "#DB2777" },
+  licenses: { title: "Software Licenses", singular: "License", icon: "ribbon-outline", tint: "#D97706" },
 };
+
+export const ALL_CATEGORIES = Object.keys(CATEGORY_META) as Category[];
 
 export const SUBTYPES: Record<Category, SubtypeDef[]> = {
   credentials: [],

@@ -1,4 +1,5 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
@@ -8,9 +9,11 @@ import * as Haptics from "expo-haptics";
 
 import { CustomFieldRow } from "@/src/components/CustomFieldRow";
 import { Field } from "@/src/components/Field";
+import { ScreenBackground } from "@/src/components/ScreenBackground";
+import { GradientButton, OutlineButton } from "@/src/components/ui";
 import { useToast } from "@/src/components/Toast";
 import { fonts } from "@/src/typography";
-import { makeStyles, useTheme } from "@/src/theme";
+import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
 import { genId } from "@/src/utils/format";
 import {
   CATEGORY_META,
@@ -73,6 +76,8 @@ export default function Form() {
       subtype: subtypes.length ? subtype : undefined,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      // Form only edits schema fields; keep the favorite flag set from the detail screen.
+      ...(existing?.favorite ? { favorite: true } : {}),
     };
     for (const f of fields) {
       const v = values[f.key];
@@ -90,22 +95,30 @@ export default function Form() {
 
   return (
     <View style={styles.screen}>
+      <ScreenBackground />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={8} testID="form-close">
-          <Ionicons name="close" size={26} color={colors.onSurface} />
+        <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={8} testID="form-close" accessibilityLabel="Back">
+          <Ionicons name="arrow-back" size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.headerTitle}>
-          {editing ? `Edit ${meta.singular}` : `New ${meta.singular}`}
+          {editing ? `Edit ${meta.singular}` : `Add ${meta.singular}`}
         </Text>
         <View style={styles.iconBtn} />
       </View>
 
       <KeyboardAwareScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: 120 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: 40 }]}
         showsVerticalScrollIndicator={false}
         bottomOffset={20}
         keyboardShouldPersistTaps="handled"
       >
+        <View style={styles.hero}>
+          <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heroIcon}>
+            <Ionicons name={editing ? "create-outline" : "add"} size={editing ? 30 : 36} color="#FFFFFF" />
+          </LinearGradient>
+          <Text style={styles.heroText}>Save your {meta.singular.toLowerCase()} details securely</Text>
+        </View>
+
         {subtypes.length > 0 && !editing ? (
           <View style={styles.typeWrap}>
             <Text style={styles.typeLabel}>Type</Text>
@@ -158,10 +171,13 @@ export default function Form() {
       </KeyboardAwareScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <Pressable onPress={save} style={styles.saveBtn} testID="form-save">
-          <Ionicons name="shield-checkmark" size={18} color={colors.onBrandPrimary} />
-          <Text style={styles.saveText}>{editing ? "Update" : "Save"}</Text>
-        </Pressable>
+        <GradientButton
+          label={editing ? `Update ${meta.singular}` : `Save ${meta.singular}`}
+          icon="lock-closed"
+          onPress={save}
+          testID="form-save"
+        />
+        <OutlineButton label="Cancel" onPress={() => router.back()} testID="form-cancel" />
       </View>
     </View>
   );
@@ -174,26 +190,32 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 12,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
+    paddingBottom: 4,
   },
   iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  headerTitle: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 17 },
+  headerTitle: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 20 },
+  hero: { alignItems: "center", gap: 12, paddingTop: 4 },
+  heroIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0 10px 24px rgba(37,99,235,0.35)",
+  } as any,
+  heroText: { color: colors.onSurfaceTertiary, fontFamily: fonts.medium, fontSize: 15, textAlign: "center" },
   content: { padding: 16, gap: 18 },
   typeWrap: { gap: 10 },
   typeLabel: { color: colors.onSurfaceTertiary, fontFamily: fonts.semibold, fontSize: 13 },
   typeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   typeChip: {
+    ...glass,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     paddingHorizontal: 14,
     height: 38,
     borderRadius: 999,
-    backgroundColor: colors.surfaceTertiary,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   typeChipActive: { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary },
   typeChipText: { color: colors.onSurfaceTertiary, fontFamily: fonts.medium, fontSize: 14 },
@@ -208,25 +230,17 @@ const useStyles = makeStyles((colors) => ({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.brandSecondary,
     borderStyle: "dashed",
+    backgroundColor: "rgba(255,255,255,0.4)",
   },
   addFieldText: { color: colors.brandPrimary, fontFamily: fonts.semibold, fontSize: 14 },
   footer: {
+    ...glass,
+    borderWidth: 0,
+    borderTopWidth: 1,
     paddingHorizontal: 16,
     paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
-    backgroundColor: colors.surface,
+    gap: 10,
   },
-  saveBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: colors.brandPrimary,
-    borderRadius: 14,
-    paddingVertical: 16,
-  },
-  saveText: { color: colors.onBrandPrimary, fontFamily: fonts.semibold, fontSize: 16 },
 }));

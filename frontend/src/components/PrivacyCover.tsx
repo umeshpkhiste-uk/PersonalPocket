@@ -41,7 +41,7 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: "center",
     gap: 12,
     zIndex: 2000,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceSolid,
   },
   badge: {
     width: 72,

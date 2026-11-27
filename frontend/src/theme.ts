@@ -3,46 +3,50 @@
 // Components build StyleSheets with makeStyles() and read colors with useTheme().
 
 import { useMemo } from "react";
-import { Appearance, StyleSheet, useColorScheme } from "react-native";
+import { Appearance, Platform, StyleSheet, useColorScheme, ViewStyle } from "react-native";
 
 export type ColorScheme = "light" | "dark";
 
 const light = {
-  // Surfaces
-  surface: "#F9FAF9",
-  onSurface: "#11181C",
-  surfaceSecondary: "#FFFFFF",
-  onSurfaceSecondary: "#11181C",
-  surfaceTertiary: "#F1F3F5",
-  onSurfaceTertiary: "#495057",
-  surfaceInverse: "#0D151C",
+  // Surfaces. Screens are transparent so the app-wide gradient (AppBackground) shows through;
+  // cards use translucent "glass" white. surfaceSolid is for anything that must be opaque
+  // (privacy cover, bottom sheets, error screen).
+  surface: "transparent",
+  surfaceSolid: "#EEF3FF",
+  onSurface: "#0F172A",
+  surfaceSecondary: "rgba(255,255,255,0.62)",
+  onSurfaceSecondary: "#0F172A",
+  surfaceTertiary: "rgba(255,255,255,0.5)",
+  onSurfaceTertiary: "#475569",
+  surfaceInverse: "#0B1B4D",
   onSurfaceInverse: "#FFFFFF",
-  muted: "#868E96",
+  sheet: "#FFFFFF",
+  muted: "#64748B",
 
-  // Brand — deep teal
-  brand: "#0A4250",
+  // Brand — vivid royal blue
+  brand: "#2563EB",
   onBrand: "#FFFFFF",
-  brandPrimary: "#0A4250",
+  brandPrimary: "#2563EB",
   onBrandPrimary: "#FFFFFF",
-  brandSecondary: "#1B6C7D",
+  brandSecondary: "#3B82F6",
   onBrandSecondary: "#FFFFFF",
-  brandTertiary: "#E2EFF1",
-  onBrandTertiary: "#0A4250",
+  brandTertiary: "rgba(37,99,235,0.10)",
+  onBrandTertiary: "#1D4ED8",
 
   // Status
-  success: "#2B8A3E",
+  success: "#16A34A",
   onSuccess: "#FFFFFF",
-  warning: "#E67700",
+  warning: "#EA580C",
   onWarning: "#FFFFFF",
-  error: "#C92A2A",
+  error: "#DC2626",
   onError: "#FFFFFF",
-  info: "#0A4250",
+  info: "#2563EB",
   onInfo: "#FFFFFF",
 
   // Lines
-  border: "#E9ECEF",
-  borderStrong: "#CED4DA",
-  divider: "#F1F3F5",
+  border: "rgba(255,255,255,0.85)",
+  borderStrong: "#CBD5E1",
+  divider: "rgba(15,23,42,0.06)",
 };
 
 export type ThemeColors = typeof light;
@@ -71,3 +75,17 @@ export function makeStyles<T extends StyleSheet.NamedStyles<T> | StyleSheet.Name
     return useMemo(() => StyleSheet.create(factory(colors)), [colors]);
   };
 }
+
+// Frosted-glass card: translucent white, bright hairline border, soft blue shadow,
+// and a real backdrop blur on web (native shows the translucent layer over the gradient).
+export const glass: ViewStyle = {
+  backgroundColor: light.surfaceSecondary,
+  borderWidth: 1,
+  borderColor: light.border,
+  ...(Platform.OS === "web"
+    ? ({ backdropFilter: "blur(18px) saturate(160%)", boxShadow: "0 8px 24px rgba(37,99,235,0.08)" } as any)
+    : { shadowColor: "#1E3A8A", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 16, elevation: 2 }),
+};
+
+// Primary blue gradient used by hero banners, primary buttons and the FAB.
+export const brandGradient = ["#3B82F6", "#2563EB", "#1D4ED8"] as const;

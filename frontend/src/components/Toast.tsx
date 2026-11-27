@@ -101,7 +101,7 @@ const useStyles = makeStyles((colors) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: colors.sheet,
     borderRadius: 14,
     paddingVertical: 12,
     paddingHorizontal: 16,

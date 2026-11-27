@@ -2,9 +2,9 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Pressable, Text, View } from "react-native";
 
 import { fonts } from "@/src/typography";
-import { makeStyles, useTheme } from "@/src/theme";
+import { glass, makeStyles, useTheme } from "@/src/theme";
 import { formatCurrency, initials } from "@/src/utils/format";
-import { Category, getSummary, VaultRecord } from "@/src/vault/schema";
+import { CATEGORY_META, Category, getSummary, VaultRecord } from "@/src/vault/schema";
 
 interface RecordCardProps {
   category: Category;
@@ -17,6 +17,7 @@ export function RecordCard({ category, record, icon, onPress }: RecordCardProps)
   const styles = useStyles();
   const { colors } = useTheme();
   const s = getSummary(category, record);
+  const tint = CATEGORY_META[category].tint;
 
   return (
     <Pressable
@@ -24,11 +25,11 @@ export function RecordCard({ category, record, icon, onPress }: RecordCardProps)
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       testID={`record-card-${record.id}`}
     >
-      <View style={styles.badge}>
+      <View style={[styles.badge, { backgroundColor: `${tint}1F` }]}>
         {category === "credentials" ? (
-          <Text style={styles.badgeText}>{initials(s.title)}</Text>
+          <Text style={[styles.badgeText, { color: tint }]}>{initials(s.title)}</Text>
         ) : (
-          <Ionicons name={icon as any} size={22} color={colors.brandSecondary} />
+          <Ionicons name={icon as any} size={22} color={tint} />
         )}
       </View>
       <View style={styles.body}>
@@ -47,6 +48,8 @@ export function RecordCard({ category, record, icon, onPress }: RecordCardProps)
             </Text>
             <Text style={styles.amountLabel}>{s.amountLabel}</Text>
           </>
+        ) : record.favorite ? (
+          <Ionicons name="star" size={18} color="#F59E0B" />
         ) : (
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         )}
@@ -57,21 +60,18 @@ export function RecordCard({ category, record, icon, onPress }: RecordCardProps)
 
 const useStyles = makeStyles((colors) => ({
   card: {
+    ...glass,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: colors.surfaceSecondary,
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 18,
+    padding: 12,
   },
   pressed: { opacity: 0.7 },
   badge: {
     width: 46,
     height: 46,
-    borderRadius: 14,
-    backgroundColor: colors.brandTertiary,
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
   },

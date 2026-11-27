@@ -5,7 +5,7 @@ import { Platform, Pressable, Text, TextInput, View } from "react-native";
 import { FrameModal } from "@/src/components/FrameModal";
 
 import { fonts } from "@/src/typography";
-import { makeStyles, useTheme } from "@/src/theme";
+import { glass, makeStyles, useTheme } from "@/src/theme";
 import { formatDate } from "@/src/utils/format";
 import { FieldDef } from "@/src/vault/schema";
 
@@ -74,7 +74,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
         <View style={styles.wrap}>
           {label}
           <TextInput
-            style={[styles.input, error && styles.inputError]}
+            style={[styles.input, styles.textInput, error && styles.inputError]}
             value={value}
             onChangeText={onChange}
             placeholder="YYYY-MM-DD"
@@ -134,7 +134,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
         />
         {isSecret ? (
           <Pressable onPress={() => setRevealed((v) => !v)} hitSlop={10} testID={`field-reveal-${field.key}`}>
-            <Ionicons name={revealed ? "eye-off-outline" : "eye-outline"} size={20} color={colors.muted} />
+            <Ionicons name={revealed ? "eye-off-outline" : "eye-outline"} size={21} color={colors.brandPrimary} />
           </Pressable>
         ) : null}
       </View>
@@ -143,20 +143,16 @@ export function Field({ field, value, onChange, error }: FieldProps) {
 }
 
 const useStyles = makeStyles((colors) => ({
-  wrap: { gap: 7 },
+  // Each field is its own glass card: label on top, borderless input below.
+  wrap: { ...glass, borderRadius: 18, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, gap: 2 },
   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  label: { color: colors.onSurfaceTertiary, fontFamily: fonts.semibold, fontSize: 13 },
+  label: { color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 14 },
   optional: { color: colors.muted, fontFamily: fonts.regular, fontSize: 11 },
   input: {
-    backgroundColor: colors.surfaceSecondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    minHeight: 50,
+    minHeight: 44,
     justifyContent: "center",
   },
-  inputError: { borderColor: colors.error },
+  inputError: { borderBottomWidth: 1.5, borderBottomColor: colors.error },
   inputRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   textInput: { flex: 1, color: colors.onSurface, fontFamily: fonts.regular, fontSize: 15, paddingVertical: 12 },
   multilineWrap: { minHeight: 90, alignItems: "flex-start" },
@@ -170,7 +166,7 @@ const useStyles = makeStyles((colors) => ({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: colors.sheet,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingVertical: 8,
