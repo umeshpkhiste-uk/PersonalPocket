@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PinPad, usePinPadFit } from "@/src/components/PinPad";
-import { AppLogo } from "@/src/components/ui";
+import { PinPad, usePinPadFit } from "@/src/components/auth/PinPad";
+import { AppLogo } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { makeStyles, useTheme } from "@/src/theme";
 import { useVault } from "@/src/vault/VaultContext";

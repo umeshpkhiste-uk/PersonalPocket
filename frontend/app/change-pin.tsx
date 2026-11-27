@@ -5,8 +5,8 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PinPad, usePinPadFit } from "@/src/components/PinPad";
-import { useToast } from "@/src/components/Toast";
+import { PinPad, usePinPadFit } from "@/src/components/auth/PinPad";
+import { useToast } from "@/src/components/shared/Toast";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { makeStyles, useTheme } from "@/src/theme";

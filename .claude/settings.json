@@ -6,15 +6,26 @@
       "Bash(npx expo export --platform web)",
       "Bash(git status)",
       "Bash(git diff:*)",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(npm test)",
+      "Bash(npm run typecheck)",
+      "Bash(scripts/setup.sh)"
     ],
-    "deny": ["Read(./**/.env)", "Read(./**/.env.*)"]
+    "deny": [
+      "Read(./**/.env)",
+      "Read(./**/.env.*)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-secrets.sh" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-secrets.sh"
+          }
+        ]
       }
     ]
   }

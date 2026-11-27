@@ -4,9 +4,9 @@ import { useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { EmptyState } from "@/src/components/EmptyState";
-import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { GlassRow } from "@/src/components/ui";
+import { EmptyState } from "@/src/components/shared/EmptyState";
+import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
+import { GlassRow } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { makeStyles } from "@/src/theme";
 import { usesNativeTabs } from "@/src/navigation";

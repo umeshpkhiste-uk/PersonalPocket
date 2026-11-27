@@ -4,9 +4,9 @@ import { ActivityIndicator, Platform, Pressable, Text, TextInput, View } from "r
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { useToast } from "@/src/components/Toast";
-import { GradientButton, IconTile, OutlineButton, SoftButton } from "@/src/components/ui";
+import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
+import { useToast } from "@/src/components/shared/Toast";
+import { GradientButton, IconTile, OutlineButton, SoftButton } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { glass, makeStyles, useTheme } from "@/src/theme";

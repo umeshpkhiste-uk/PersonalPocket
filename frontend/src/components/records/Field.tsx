@@ -2,7 +2,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { useState } from "react";
 import { Platform, Pressable, Text, TextInput, View } from "react-native";
-import { FrameModal } from "@/src/components/FrameModal";
+import { FrameModal } from "@/src/components/shared/FrameModal";
 
 import { fonts } from "@/src/typography";
 import { glass, makeStyles, useTheme } from "@/src/theme";

@@ -1,5 +1,5 @@
 ---
-name: vault-security-reviewer
+name: security-auditor
 description: Reviews changes touching frontend/src/vault/, backup/restore, PIN flows or storage for security regressions. Use before shipping any such change.
 tools: Read, Grep, Glob, Bash
 ---

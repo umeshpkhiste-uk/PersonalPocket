@@ -5,10 +5,10 @@ import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { FrameModal } from "@/src/components/FrameModal";
-import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { SearchBar } from "@/src/components/SearchBar";
-import { AppLogo, GlassRow, IconTile } from "@/src/components/ui";
+import { FrameModal } from "@/src/components/shared/FrameModal";
+import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
+import { SearchBar } from "@/src/components/shared/SearchBar";
+import { AppLogo, GlassRow, IconTile } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
 import { formatRelativeTime } from "@/src/utils/format";

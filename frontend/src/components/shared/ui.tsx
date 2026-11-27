@@ -10,7 +10,7 @@ import { brandGradient, glass, useTheme } from "@/src/theme";
 export function AppLogo({ size = 72 }: { size?: number }) {
   return (
     <Image
-      source={require("../../assets/images/logo.png")}
+      source={require("../../../assets/images/logo.png")}
       style={{ width: size, height: size, borderRadius: size * 0.22, boxShadow: "0 10px 24px rgba(37,99,235,0.25)" } as any}
       accessibilityLabel="PersonalPocket logo"
     />

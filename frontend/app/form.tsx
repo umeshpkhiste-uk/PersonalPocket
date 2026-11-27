@@ -7,11 +7,11 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 
-import { CustomFieldRow } from "@/src/components/CustomFieldRow";
-import { Field } from "@/src/components/Field";
-import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { GradientButton, OutlineButton } from "@/src/components/ui";
-import { useToast } from "@/src/components/Toast";
+import { CustomFieldRow } from "@/src/components/records/CustomFieldRow";
+import { Field } from "@/src/components/records/Field";
+import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
+import { GradientButton, OutlineButton } from "@/src/components/shared/ui";
+import { useToast } from "@/src/components/shared/Toast";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";

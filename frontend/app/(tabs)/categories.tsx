@@ -5,9 +5,9 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { SearchBar } from "@/src/components/SearchBar";
-import { IconTile } from "@/src/components/ui";
+import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
+import { SearchBar } from "@/src/components/shared/SearchBar";
+import { IconTile } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
 import { usesNativeTabs } from "@/src/navigation";

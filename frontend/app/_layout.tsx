@@ -8,11 +8,11 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { ErrorBoundary } from "@/src/components/error-boundary";
-import { PHONE_FRAME_ID } from "@/src/components/FrameModal";
-import { PrivacyCover } from "@/src/components/PrivacyCover";
-import { ToastProvider } from "@/src/components/Toast";
-import { queryClient } from "@/src/query-client";
+import { ErrorBoundary } from "@/src/components/shared/error-boundary";
+import { PHONE_FRAME_ID } from "@/src/components/shared/FrameModal";
+import { PrivacyCover } from "@/src/components/auth/PrivacyCover";
+import { ToastProvider } from "@/src/components/shared/Toast";
+import { queryClient } from "@/src/services/query-client";
 import { useTheme } from "@/src/theme";
 import { useVault, VaultProvider } from "@/src/vault/VaultContext";
 

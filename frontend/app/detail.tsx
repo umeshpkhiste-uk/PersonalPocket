@@ -6,11 +6,11 @@ import { useState } from "react";
 import { Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ConfirmSheet } from "@/src/components/ConfirmSheet";
-import { DetailRow } from "@/src/components/DetailRow";
-import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { useToast } from "@/src/components/Toast";
-import { GradientButton, IconTile, OutlineButton, SoftButton } from "@/src/components/ui";
+import { ConfirmSheet } from "@/src/components/shared/ConfirmSheet";
+import { DetailRow } from "@/src/components/records/DetailRow";
+import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
+import { useToast } from "@/src/components/shared/Toast";
+import { GradientButton, IconTile, OutlineButton, SoftButton } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { glass, makeStyles, useTheme } from "@/src/theme";

@@ -5,10 +5,10 @@ import { useState } from "react";
 import { Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ConfirmSheet } from "@/src/components/ConfirmSheet";
-import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { AppLogo, IconTile } from "@/src/components/ui";
-import { useToast } from "@/src/components/Toast";
+import { ConfirmSheet } from "@/src/components/shared/ConfirmSheet";
+import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
+import { AppLogo, IconTile } from "@/src/components/shared/ui";
+import { useToast } from "@/src/components/shared/Toast";
 import { fonts } from "@/src/typography";
 import { glass, makeStyles, useTheme } from "@/src/theme";
 import { useVault } from "@/src/vault/VaultContext";

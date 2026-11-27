@@ -4,7 +4,7 @@ import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 
-import { useToast } from "@/src/components/Toast";
+import { useToast } from "@/src/components/shared/Toast";
 import { fonts } from "@/src/typography";
 import { makeStyles, useTheme } from "@/src/theme";
 

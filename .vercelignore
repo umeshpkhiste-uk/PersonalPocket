@@ -8,3 +8,5 @@ test_result.md
 docs/
 .claude/
 CLAUDE.md
+scripts/
+.env.example

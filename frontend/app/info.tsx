@@ -4,8 +4,8 @@ import { useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { AppLogo, IconTile } from "@/src/components/ui";
+import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
+import { AppLogo, IconTile } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { glass, makeStyles, useTheme } from "@/src/theme";

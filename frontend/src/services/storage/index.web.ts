@@ -1,7 +1,7 @@
 // Web storage (Metro picks index.ts on native).
 // Helpers never throw: reads return `fallback`, writes return `false`.
 // Values supported: string | number | boolean | null (JSON-serialized on disk).
-// Usage: import { storage } from "@/src/utils/storage"; await storage.getItem(key, fallback);
+// Usage: import { storage } from "@/src/services/storage"; await storage.getItem(key, fallback);
 // No Keychain on web — secure* helpers reuse AsyncStorage (no expo-secure-store).
 
 import AsyncStorage from "@react-native-async-storage/async-storage";

@@ -2,7 +2,7 @@
 //
 // Import the ready-made singleton BY NAME and call methods on it — never a default
 // import, never the methods bare:
-//   import { storage } from "@/src/utils/storage";
+//   import { storage } from "@/src/services/storage";
 //   await storage.getItem(key, fallback);      // the `fallback` arg is REQUIRED
 //
 // Namespaces: general KV -> getItem/setItem/removeItem (AsyncStorage);
@@ -100,7 +100,7 @@ export class Storage extends StorageBase {
   }
 }
 
-// The shared singleton — import THIS (`import { storage } from "@/src/utils/storage"`). Do not `new Storage()`.
+// The shared singleton — import THIS (`import { storage } from "@/src/services/storage"`). Do not `new Storage()`.
 export const storage = new Storage();
 
 // Compile-time guard: any new method must be declared in storage-base.ts first.

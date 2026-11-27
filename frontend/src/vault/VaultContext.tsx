@@ -16,7 +16,7 @@ import {
 } from "react";
 import { Platform } from "react-native";
 
-import { storage } from "@/src/utils/storage";
+import { storage } from "@/src/services/storage";
 import { genId } from "@/src/utils/format";
 import {
   decryptString,
@@ -24,7 +24,7 @@ import {
   encryptString,
   randomHex,
   sha256,
-} from "@/src/vault/crypto";
+} from "@/src/services/crypto";
 import {
   buildSampleData,
   Category,

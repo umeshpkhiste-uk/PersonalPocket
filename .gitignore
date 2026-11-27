@@ -94,3 +94,7 @@ android-sdk/
 credentials.json
 *.key
 .credentials
+!.env.example
+
+# Original logo artwork (resized copies live in frontend/assets/images)
+/PersonalPocket Secure Vault Icon.png

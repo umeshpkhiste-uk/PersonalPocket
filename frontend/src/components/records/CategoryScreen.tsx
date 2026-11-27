@@ -5,11 +5,11 @@ import { useMemo, useState } from "react";
 import { FlatList, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ChipRow } from "@/src/components/ChipRow";
-import { EmptyState } from "@/src/components/EmptyState";
-import { RecordCard } from "@/src/components/RecordCard";
-import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { SearchBar } from "@/src/components/SearchBar";
+import { ChipRow } from "@/src/components/records/ChipRow";
+import { EmptyState } from "@/src/components/shared/EmptyState";
+import { RecordCard } from "@/src/components/records/RecordCard";
+import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
+import { SearchBar } from "@/src/components/shared/SearchBar";
 import { fonts } from "@/src/typography";
 import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
 import { goBack, usesNativeTabs } from "@/src/navigation";

@@ -1,6 +1,6 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Pressable, Text, View } from "react-native";
-import { FrameModal } from "@/src/components/FrameModal";
+import { FrameModal } from "@/src/components/shared/FrameModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { fonts } from "@/src/typography";
