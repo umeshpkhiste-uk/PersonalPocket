@@ -12,7 +12,7 @@ import { ScreenBackground } from "@/src/components/ScreenBackground";
 import { SearchBar } from "@/src/components/SearchBar";
 import { fonts } from "@/src/typography";
 import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
-import { usesNativeTabs } from "@/src/navigation";
+import { goBack, usesNativeTabs } from "@/src/navigation";
 import {
   CATEGORY_META,
   Category,
@@ -78,7 +78,7 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <View style={styles.titleRow}>
           {showBack ? (
-            <Pressable onPress={() => router.back()} style={styles.lockBtn} hitSlop={8} testID="category-back">
+            <Pressable onPress={() => goBack("/(tabs)/categories")} style={styles.lockBtn} hitSlop={8} testID="category-back">
               <Ionicons name="arrow-back" size={22} color={colors.onSurface} />
             </Pressable>
           ) : null}

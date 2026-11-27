@@ -2,13 +2,13 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FrameModal } from "@/src/components/FrameModal";
 import { ScreenBackground } from "@/src/components/ScreenBackground";
 import { SearchBar } from "@/src/components/SearchBar";
-import { GlassRow, IconTile } from "@/src/components/ui";
+import { AppLogo, GlassRow, IconTile } from "@/src/components/ui";
 import { fonts } from "@/src/typography";
 import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
 import { formatRelativeTime } from "@/src/utils/format";
@@ -85,9 +85,7 @@ export default function Home() {
         </View>
 
         <View style={styles.hero}>
-          <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.logo}>
-            <Ionicons name="shield-checkmark" size={38} color="#FFFFFF" />
-          </LinearGradient>
+          <AppLogo size={76} />
           <View style={{ flex: 1 }}>
             <Text style={styles.brand}>PersonalPocket</Text>
             <Text style={styles.tagline}>Your Personal Vault</Text>
@@ -148,12 +146,12 @@ export default function Home() {
 
       <Pressable
         onPress={() => setAddPickerOpen(true)}
-        style={[styles.fab, { bottom: usesNativeTabs ? insets.bottom + 16 : Platform.OS === "web" ? 16 + 64 : 16 }]}
+        style={[styles.fab, { bottom: usesNativeTabs ? insets.bottom + 16 : 16 }]}
         testID="home-add-fab"
         accessibilityLabel="Add item"
       >
         <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fabInner}>
-          <Ionicons name="add" size={30} color="#FFFFFF" />
+          <Ionicons name="add" size={28} color="#FFFFFF" />
         </LinearGradient>
       </Pressable>
 
@@ -180,14 +178,6 @@ const useStyles = makeStyles((colors) => ({
   topActions: { flexDirection: "row", justifyContent: "flex-end", gap: 10 },
   roundBtn: { ...glass, width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   hero: { flexDirection: "row", alignItems: "center", gap: 16, marginTop: -4 },
-  logo: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    boxShadow: "0 10px 24px rgba(37,99,235,0.35)",
-  } as any,
   brand: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 26 },
   tagline: { color: colors.onSurfaceTertiary, fontFamily: fonts.medium, fontSize: 14, marginTop: 2 },
   taglineSmall: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 1 },
@@ -201,8 +191,9 @@ const useStyles = makeStyles((colors) => ({
   viewAllText: { color: colors.brandPrimary, fontFamily: fonts.semibold, fontSize: 14 },
   empty: { ...glass, flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, padding: 16 },
   emptyText: { flex: 1, color: colors.muted, fontFamily: fonts.regular, fontSize: 13 },
-  fab: { position: "absolute", right: 20, borderRadius: 30, boxShadow: "0 10px 24px rgba(37,99,235,0.4)" } as any,
-  fabInner: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
+  // Sits 16px above the tab bar, aligned with the cards' right edge (content padding 18).
+  fab: { position: "absolute", right: 18, borderRadius: 28, boxShadow: "0 10px 24px rgba(37,99,235,0.4)" } as any,
+  fabInner: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
   backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.45)" },
   sheet: {
     position: "absolute",

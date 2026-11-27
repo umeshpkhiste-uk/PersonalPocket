@@ -1,10 +1,21 @@
 // Small shared building blocks for the glass design: tinted icon tiles, buttons and list rows.
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Pressable, StyleProp, Text, View, ViewStyle } from "react-native";
+import { Image, Pressable, StyleProp, Text, View, ViewStyle } from "react-native";
 
 import { fonts } from "@/src/typography";
 import { brandGradient, glass, useTheme } from "@/src/theme";
+
+// The PersonalPocket app icon. The PNG has square black corners, so it's clipped to its own rounded shape.
+export function AppLogo({ size = 72 }: { size?: number }) {
+  return (
+    <Image
+      source={require("../../assets/images/logo.png")}
+      style={{ width: size, height: size, borderRadius: size * 0.22, boxShadow: "0 10px 24px rgba(37,99,235,0.25)" } as any}
+      accessibilityLabel="PersonalPocket logo"
+    />
+  );
+}
 
 // Rounded square with the icon in `tint` over a 12%-opacity wash of the same colour.
 export function IconTile({ icon, tint, size = 44 }: { icon: string; tint: string; size?: number }) {

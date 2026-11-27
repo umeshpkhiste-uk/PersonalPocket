@@ -29,7 +29,7 @@ function LockGate() {
     if (status === "loading") return;
 
     const root = segments[0];
-    const inApp = root === "(tabs)" || root === "detail" || root === "form" || root === "category";
+    const inApp = ["(tabs)", "detail", "form", "category", "change-pin", "restore", "info"].includes(root);
 
     if (status === "needs_setup" && root !== "setup") {
       router.replace("/setup");
@@ -85,6 +85,9 @@ function RootNavigator() {
         <Stack.Screen name="detail" />
         <Stack.Screen name="category" />
         <Stack.Screen name="form" options={{ presentation: "modal" }} />
+        <Stack.Screen name="change-pin" />
+        <Stack.Screen name="restore" />
+        <Stack.Screen name="info" />
       </Stack>
       <LockGate />
       <PrivacyCover />

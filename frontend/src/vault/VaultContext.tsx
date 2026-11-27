@@ -90,6 +90,9 @@ interface VaultContextValue {
   deleteRecord: (category: Category, id: string) => Promise<void>;
   updateSettings: (partial: Partial<VaultSettings>) => Promise<void>;
   exportVault: () => Promise<{ ok: boolean; message: string }>;
+  checkPin: (pin: string) => Promise<boolean>;
+  changePin: (currentPin: string, nextPin: string) => Promise<{ ok: boolean; message: string }>;
+  restoreBackup: (backupText: string, pin: string) => Promise<{ ok: boolean; message: string }>;
   wipeAll: () => Promise<void>;
 }
 
@@ -317,15 +320,25 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   const exportVault = useCallback(async (): Promise<{ ok: boolean; message: string }> => {
     if (!keyRef.current || !data) return { ok: false, message: "Vault is locked." };
     try {
+      // v2 carries the (non-secret) salt so the backup can be restored on another device
+      // or after a PIN change, using the PIN that was active when it was made.
+      const salt = await storage.secureGet<string>(K_SALT, "");
       const payload = {
         app: "PersonalPocket",
-        format: "encrypted-backup-v1",
+        format: "encrypted-backup-v2",
         exportedAt: new Date().toISOString(),
         note: "This backup is AES-encrypted with your PIN. Keep it private.",
+        salt,
         cipher: encryptString(JSON.stringify(data), keyRef.current),
       };
       if (Platform.OS === "web") {
-        return { ok: true, message: "Export is available on a device build." };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `PersonalPocket-backup-${payload.exportedAt.slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        return { ok: true, message: "Encrypted backup downloaded." };
       }
       const uri = FileSystem.documentDirectory + "PersonalPocket-backup.json";
       await FileSystem.writeAsStringAsync(uri, JSON.stringify(payload, null, 2));
@@ -341,6 +354,92 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       return { ok: false, message: "Could not create backup." };
     }
   }, [data]);
+
+  // ---- change PIN ---------------------------------------------------------
+  const checkPin = useCallback(async (pin: string): Promise<boolean> => {
+    const salt = (await storage.secureGet<string>(K_SALT, "")) ?? "";
+    return Boolean(keyRef.current) && deriveKey(pin, salt) === keyRef.current;
+  }, []);
+
+  // Re-encrypts the vault under a new salt + PIN. If any write fails, the old
+  // ciphertext, salt and verifier are put back so the old PIN keeps working.
+  const changePin = useCallback(
+    async (currentPin: string, nextPin: string): Promise<{ ok: boolean; message: string }> => {
+      if (!keyRef.current || !data) return { ok: false, message: "Vault is locked." };
+      const salt = await storage.secureGet<string>(K_SALT, "") ?? "";
+      const oldKey = keyRef.current;
+      if (deriveKey(currentPin, salt) !== oldKey) return { ok: false, message: "Current PIN is incorrect." };
+      const oldCipher = await storage.getItem<string>(K_DATA, "") ?? "";
+      const newSalt = await randomHex(16);
+      const newKey = deriveKey(nextPin, newSalt);
+      try {
+        await storage.setItem(K_DATA, encryptString(JSON.stringify(data), newKey));
+        await storage.secureSet(K_SALT, newSalt);
+        await storage.secureSet(K_VERIFIER, sha256(newKey));
+      } catch {
+        await storage.setItem(K_DATA, oldCipher);
+        await storage.secureSet(K_SALT, salt);
+        await storage.secureSet(K_VERIFIER, sha256(oldKey));
+        return { ok: false, message: "Could not change PIN. Your old PIN still works." };
+      }
+      keyRef.current = newKey;
+      webSessionSetKey(newKey);
+      if (settingsRef.current.biometricEnabled) await storage.secureSet(K_BIOKEY, newKey);
+      return { ok: true, message: "PIN changed successfully." };
+    },
+    [data],
+  );
+
+  // ---- restore --------------------------------------------------------------
+  // Merges an exported backup into the open vault: new records are added, and a
+  // record already present is replaced only if the backup copy is newer.
+  const restoreBackup = useCallback(
+    async (backupText: string, pin: string): Promise<{ ok: boolean; message: string }> => {
+      if (!keyRef.current || !data) return { ok: false, message: "Vault is locked." };
+      let payload: any;
+      try {
+        payload = JSON.parse(backupText.trim());
+      } catch {
+        return { ok: false, message: "That isn't a PersonalPocket backup file." };
+      }
+      if (payload?.app !== "PersonalPocket" || typeof payload.cipher !== "string") {
+        return { ok: false, message: "That isn't a PersonalPocket backup file." };
+      }
+      // v1 backups have no salt; they only open with this device's own salt.
+      const salt = payload.salt || ((await storage.secureGet<string>(K_SALT, "")) ?? "");
+      let restored: Partial<VaultData>;
+      try {
+        restored = JSON.parse(decryptString(payload.cipher, deriveKey(pin, salt)));
+      } catch {
+        return { ok: false, message: "Wrong PIN for this backup, or the file is damaged." };
+      }
+      const next = { ...data };
+      let added = 0;
+      let updated = 0;
+      for (const cat of Object.keys(next) as Category[]) {
+        const list = [...next[cat]];
+        for (const rec of restored[cat] ?? []) {
+          if (!rec?.id) continue;
+          const i = list.findIndex((r) => r.id === rec.id);
+          if (i < 0) {
+            list.push(rec);
+            added++;
+          } else if ((rec.updatedAt ?? "") > (list[i].updatedAt ?? "")) {
+            list[i] = rec;
+            updated++;
+          }
+        }
+        next[cat] = list;
+      }
+      setData(next);
+      await persistData(next);
+      return {
+        ok: true,
+        message: added + updated === 0 ? "Everything in this backup is already in your vault." : `Restored ${added} new and ${updated} updated item(s).`,
+      };
+    },
+    [data, persistData],
+  );
 
   // ---- permanent wipe -----------------------------------------------------
   const wipeAll = useCallback(async () => {
@@ -372,6 +471,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     deleteRecord,
     updateSettings,
     exportVault,
+    checkPin,
+    changePin,
+    restoreBackup,
     wipeAll,
   };
 

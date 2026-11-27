@@ -1,4 +1,3 @@
-import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
@@ -6,6 +5,7 @@ import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PinPad, usePinPadFit } from "@/src/components/PinPad";
+import { AppLogo } from "@/src/components/ui";
 import { fonts } from "@/src/typography";
 import { makeStyles, useTheme } from "@/src/theme";
 import { useVault } from "@/src/vault/VaultContext";
@@ -55,8 +55,8 @@ export default function Unlock() {
       {/* Scroll only as a last resort (e.g. phone in landscape); normally the pad shrinks to fit. */}
       <ScrollView contentContainerStyle={styles.scroll} bounces={false} showsVerticalScrollIndicator={false}>
         <View style={[styles.top, { paddingTop: insets.top + (fit.short ? 16 : 48) }]} onLayout={fit.onTopLayout}>
-          <View style={[styles.logo, fit.short && styles.logoShort]}>
-            <Ionicons name="lock-closed" size={34} color={colors.onBrandPrimary} />
+          <View style={styles.logoWrap}>
+            <AppLogo size={fit.short ? 60 : 84} />
           </View>
           <Text style={styles.brand}>PersonalPocket</Text>
           <Text style={[styles.title, fit.short && { marginTop: 8 }]}>Enter your PIN</Text>
@@ -88,16 +88,7 @@ const useStyles = makeStyles((colors) => ({
   bg: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: "space-between" },
   top: { alignItems: "center", paddingHorizontal: 32, gap: 6 },
-  logo: {
-    width: 68,
-    height: 68,
-    borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.18)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
-  logoShort: { width: 52, height: 52, borderRadius: 17, marginBottom: 4 },
+  logoWrap: { marginBottom: 4 },
   brand: { color: colors.onBrandPrimary, fontFamily: fonts.bold, fontSize: 22 },
   title: { color: colors.onBrandPrimary, fontFamily: fonts.semibold, fontSize: 18, marginTop: 16 },
   subtitle: { alignSelf: "stretch", color: "rgba(255,255,255,0.8)", fontFamily: fonts.regular, fontSize: 14, textAlign: "center" },

@@ -1,6 +1,6 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -13,6 +13,7 @@ import { ScreenBackground } from "@/src/components/ScreenBackground";
 import { GradientButton, OutlineButton } from "@/src/components/ui";
 import { useToast } from "@/src/components/Toast";
 import { fonts } from "@/src/typography";
+import { goBack } from "@/src/navigation";
 import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
 import { genId } from "@/src/utils/format";
 import {
@@ -90,14 +91,14 @@ export default function Form() {
     upsertRecord(category, record);
     if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     toast.show(editing ? `${meta.singular} updated` : `${meta.singular} added`, "success");
-    router.back();
+    goBack();
   };
 
   return (
     <View style={styles.screen}>
       <ScreenBackground />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={8} testID="form-close" accessibilityLabel="Back">
+        <Pressable onPress={() => goBack()} style={styles.iconBtn} hitSlop={8} testID="form-close" accessibilityLabel="Back">
           <Ionicons name="arrow-back" size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.headerTitle}>
@@ -177,7 +178,7 @@ export default function Form() {
           onPress={save}
           testID="form-save"
         />
-        <OutlineButton label="Cancel" onPress={() => router.back()} testID="form-cancel" />
+        <OutlineButton label="Cancel" onPress={() => goBack()} testID="form-cancel" />
       </View>
     </View>
   );

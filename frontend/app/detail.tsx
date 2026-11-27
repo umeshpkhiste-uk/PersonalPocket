@@ -12,6 +12,7 @@ import { ScreenBackground } from "@/src/components/ScreenBackground";
 import { useToast } from "@/src/components/Toast";
 import { GradientButton, IconTile, OutlineButton, SoftButton } from "@/src/components/ui";
 import { fonts } from "@/src/typography";
+import { goBack } from "@/src/navigation";
 import { glass, makeStyles, useTheme } from "@/src/theme";
 import { formatCurrency, formatDate, initials } from "@/src/utils/format";
 import { CATEGORY_META, Category, CustomField, getFields, getSummary, subtypeLabel } from "@/src/vault/schema";
@@ -38,7 +39,7 @@ export default function Detail() {
       <View style={[styles.screen, styles.center]}>
         <ScreenBackground />
         <Text style={styles.missing}>Record not found.</Text>
-        <Pressable onPress={() => router.back()} testID="detail-back-missing">
+        <Pressable onPress={() => goBack()} testID="detail-back-missing">
           <Text style={styles.link}>Go back</Text>
         </Pressable>
       </View>
@@ -82,14 +83,14 @@ export default function Detail() {
     setConfirm(false);
     await deleteRecord(category, id);
     toast.show(`${meta.singular} deleted`, "success");
-    router.back();
+    goBack();
   };
 
   return (
     <View style={styles.screen}>
       <ScreenBackground />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={8} testID="detail-back" accessibilityLabel="Back">
+        <Pressable onPress={() => goBack()} style={styles.iconBtn} hitSlop={8} testID="detail-back" accessibilityLabel="Back">
           <Ionicons name="arrow-back" size={24} color={colors.onSurface} />
         </Pressable>
         <View style={styles.headerActions}>

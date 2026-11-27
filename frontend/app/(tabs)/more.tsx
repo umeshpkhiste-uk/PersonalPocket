@@ -1,16 +1,16 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import Constants from "expo-constants";
-import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
 import { useState } from "react";
-import { Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ConfirmSheet } from "@/src/components/ConfirmSheet";
 import { ScreenBackground } from "@/src/components/ScreenBackground";
-import { IconTile } from "@/src/components/ui";
+import { AppLogo, IconTile } from "@/src/components/ui";
 import { useToast } from "@/src/components/Toast";
 import { fonts } from "@/src/typography";
-import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
+import { glass, makeStyles, useTheme } from "@/src/theme";
 import { useVault } from "@/src/vault/VaultContext";
 
 export default function Settings() {
@@ -40,13 +40,11 @@ export default function Settings() {
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + (Platform.OS === "web" ? 80 : 24) }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
-          <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heroLogo}>
-            <Ionicons name="shield-checkmark" size={40} color="#FFFFFF" />
-          </LinearGradient>
+          <AppLogo size={88} />
           <Text style={styles.heroName}>PersonalPocket</Text>
           <Text style={styles.heroVersion}>Version {Constants.expoConfig?.version ?? "1.0.0"}</Text>
         </View>
@@ -54,7 +52,13 @@ export default function Settings() {
         {/* Security */}
         <Text style={styles.sectionLabel}>Security</Text>
         <View style={styles.group}>
-          <Row icon="finger-print" tint="#16A34A" label="Biometric Unlock" subtitle={biometricAvailable ? "Face ID / Fingerprint" : "Not available on this device"}>
+          <Row icon="lock-closed-outline" tint="#F59E0B" label="App Lock" subtitle="PIN required every time you open the app">
+            <View style={styles.onPill}>
+              <Text style={styles.onPillText}>Always on</Text>
+            </View>
+          </Row>
+          <Divider />
+          <Row icon="finger-print" tint="#16A34A" label="Biometric Unlock" subtitle={biometricAvailable ? "Fingerprint / Face ID" : "Not available on this device"}>
             <Switch
               testID="toggle-biometric"
               value={settings.biometricEnabled && biometricAvailable}
@@ -77,24 +81,29 @@ export default function Settings() {
             />
           </Row>
           <Divider />
-          <Pressable style={styles.row} onPress={lock} testID="row-lock-now">
-            <RowInner icon="lock-closed-outline" tint="#2563EB" label="Lock Now" subtitle="Lock the vault immediately" />
-            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-          </Pressable>
+          <NavRow icon="key-outline" tint="#16A34A" label="Change Master PIN" subtitle="Re-encrypts your vault with a new PIN" onPress={() => router.push("/change-pin")} testID="row-change-pin" />
+          <Divider />
+          <NavRow icon="lock-closed" tint="#2563EB" label="Lock Now" subtitle="Lock the vault immediately" onPress={lock} testID="row-lock-now" />
         </View>
 
         {/* Data */}
         <Text style={styles.sectionLabel}>Data & Backup</Text>
         <View style={styles.group}>
-          <Pressable style={styles.row} onPress={onExport} testID="row-export">
-            <RowInner icon="download-outline" tint="#0891B2" label="Export Encrypted Backup" subtitle="Saved as an AES-encrypted file" />
-            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-          </Pressable>
+          <NavRow icon="cloud-upload-outline" tint="#2563EB" label="Backup Vault" subtitle="Export an encrypted backup file" onPress={onExport} testID="row-export" />
           <Divider />
-          <Pressable style={styles.row} onPress={() => setWipeConfirm(true)} testID="row-wipe">
-            <RowInner icon="trash-outline" tint="#DC2626" label="Delete All Data" subtitle="Permanently erase everything" danger />
-            <Ionicons name="chevron-forward" size={18} color={colors.error} />
-          </Pressable>
+          <NavRow icon="cloud-download-outline" tint="#0891B2" label="Restore Backup" subtitle="Import from a backup file" onPress={() => router.push("/restore")} testID="row-restore" />
+          <Divider />
+          <NavRow icon="trash-outline" tint="#DC2626" label="Delete All Data" subtitle="Permanently erase everything" onPress={() => setWipeConfirm(true)} testID="row-wipe" danger />
+        </View>
+
+        {/* About */}
+        <Text style={styles.sectionLabel}>About</Text>
+        <View style={styles.group}>
+          <NavRow icon="information-circle-outline" tint="#2563EB" label="About App" onPress={() => router.push({ pathname: "/info", params: { page: "about" } })} testID="row-about" />
+          <Divider />
+          <NavRow icon="shield-checkmark-outline" tint="#7C3AED" label="Privacy Policy" onPress={() => router.push({ pathname: "/info", params: { page: "privacy" } })} testID="row-privacy" />
+          <Divider />
+          <NavRow icon="help-circle-outline" tint="#4F46E5" label="Help & Support" onPress={() => router.push({ pathname: "/info", params: { page: "help" } })} testID="row-help" />
         </View>
 
         <View style={styles.aboutCard}>
@@ -111,12 +120,39 @@ export default function Settings() {
         destructive
         icon="warning-outline"
         title="Delete all data?"
-        message="This permanently erases every record and resets your PIN. There is no backup and this cannot be undone."
+        message="This permanently erases every record and resets your PIN. This cannot be undone — export a backup first if you might need your data."
         confirmLabel="Erase Everything"
         onConfirm={onWipe}
         onCancel={() => setWipeConfirm(false)}
       />
     </View>
+  );
+}
+
+function NavRow({
+  icon,
+  tint,
+  label,
+  subtitle,
+  onPress,
+  testID,
+  danger,
+}: {
+  icon: string;
+  tint: string;
+  label: string;
+  subtitle?: string;
+  onPress: () => void;
+  testID?: string;
+  danger?: boolean;
+}) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <Pressable style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]} onPress={onPress} testID={testID}>
+      <RowInner icon={icon} tint={tint} label={label} subtitle={subtitle} danger={danger} />
+      <Ionicons name="chevron-forward" size={18} color={danger ? colors.error : colors.muted} />
+    </Pressable>
   );
 }
 
@@ -173,16 +209,9 @@ const useStyles = makeStyles((colors) => ({
   header: { paddingHorizontal: 16, paddingBottom: 4, alignItems: "center" },
   title: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 22 },
   hero: { alignItems: "center", gap: 4, paddingVertical: 8 },
-  heroLogo: {
-    width: 80,
-    height: 80,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 8,
-    boxShadow: "0 12px 28px rgba(37,99,235,0.35)",
-  } as any,
-  heroName: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 20 },
+  onPill: { backgroundColor: "rgba(22,163,74,0.12)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  onPillText: { color: "#15803D", fontFamily: fonts.semibold, fontSize: 12 },
+  heroName: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 20, marginTop: 8 },
   heroVersion: { color: colors.muted, fontFamily: fonts.medium, fontSize: 13 },
   content: { paddingHorizontal: 16, paddingTop: 8, gap: 10 },
   sectionLabel: {
