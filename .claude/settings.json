@@ -9,7 +9,10 @@
       "Bash(git log:*)",
       "Bash(npm test)",
       "Bash(npm run typecheck)",
-      "Bash(scripts/setup.sh)"
+      "Bash(scripts/setup.sh)",
+      "Bash(npm run seed)",
+      "Bash(scripts/seed-db.sh:*)",
+      "Bash(npm run test:backend)"
     ],
     "deny": [
       "Read(./**/.env)",

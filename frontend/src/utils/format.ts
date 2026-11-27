@@ -40,9 +40,6 @@ export function formatRelativeTime(iso?: string | null): string {
   return formatDate(iso);
 }
 
-export function genId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
-}
 
 export function initials(name?: string): string {
   if (!name) return "?";

@@ -8,18 +8,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FrameModal } from "@/src/components/shared/FrameModal";
 import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { SearchBar } from "@/src/components/shared/SearchBar";
-import { AppLogo, GlassRow, IconTile } from "@/src/components/shared/ui";
+import { RecentItems } from "@/src/components/dashboard/RecentItems";
+import { StatsGrid } from "@/src/components/dashboard/StatsGrid";
+import { AppLogo, IconTile } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
-import { formatRelativeTime } from "@/src/utils/format";
+import { allRecords } from "@/src/utils/helpers";
 import { usesNativeTabs } from "@/src/navigation";
-import { ALL_CATEGORIES, CATEGORY_META, Category, getSummary, SUBTYPES, VaultRecord } from "@/src/vault/schema";
+import { ALL_CATEGORIES, CATEGORY_META, Category, getSummary, SUBTYPES } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
-
-interface Item {
-  category: Category;
-  record: VaultRecord;
-}
 
 export default function Home() {
   const styles = useStyles();
@@ -31,12 +28,7 @@ export default function Home() {
 
   const bottomChrome = usesNativeTabs ? insets.bottom : 0;
 
-  const all = useMemo<Item[]>(() => {
-    if (!data) return [];
-    const out: Item[] = [];
-    for (const category of ALL_CATEGORIES) for (const record of data[category]) out.push({ category, record });
-    return out.sort((a, b) => b.record.updatedAt.localeCompare(a.record.updatedAt));
-  }, [data]);
+  const all = useMemo(() => allRecords(data), [data]);
 
   const favorites = all.filter((i) => i.record.favorite).length;
   const usedCategories = ALL_CATEGORIES.filter((c) => (data?.[c]?.length ?? 0) > 0).length;
@@ -96,15 +88,7 @@ export default function Home() {
         <SearchBar value={query} onChangeText={setQuery} placeholder="Search your vault..." />
 
         {!q ? (
-          <View style={styles.statsGrid}>
-            {stats.map((s) => (
-              <Pressable key={s.label} onPress={s.onPress} style={({ pressed }) => [styles.stat, pressed && { opacity: 0.8 }]}>
-                <Ionicons name={s.icon as any} size={26} color={s.tint} />
-                <Text style={styles.statValue}>{s.value}</Text>
-                <Text style={styles.statLabel}>{s.label}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <StatsGrid stats={stats} />
         ) : null}
 
         <View style={styles.sectionRow}>
@@ -123,24 +107,7 @@ export default function Home() {
             <Text style={styles.emptyText}>{q ? "Nothing matches your search." : "Items you add or edit will show up here."}</Text>
           </View>
         ) : (
-          <View style={{ gap: 10 }}>
-            {list.map(({ category, record }) => {
-              const meta = CATEGORY_META[category];
-              const s = getSummary(category, record);
-              return (
-                <GlassRow
-                  key={record.id}
-                  icon={meta.icon}
-                  tint={meta.tint}
-                  title={s.title}
-                  subtitle={`${s.subtitle || meta.title} · ${formatRelativeTime(record.updatedAt)}`}
-                  right={record.favorite ? <Ionicons name="star" size={18} color="#F59E0B" /> : undefined}
-                  onPress={() => router.push({ pathname: "/detail", params: { category, id: record.id } })}
-                  testID={`recent-item-${record.id}`}
-                />
-              );
-            })}
-          </View>
+          <RecentItems items={list} />
         )}
       </ScrollView>
 
@@ -181,10 +148,6 @@ const useStyles = makeStyles((colors) => ({
   brand: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 26 },
   tagline: { color: colors.onSurfaceTertiary, fontFamily: fonts.medium, fontSize: 14, marginTop: 2 },
   taglineSmall: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 1 },
-  statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  stat: { ...glass, flexBasis: "46%", flexGrow: 1, borderRadius: 20, paddingVertical: 16, alignItems: "center", gap: 4 },
-  statValue: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 22, marginTop: 2 },
-  statLabel: { color: colors.muted, fontFamily: fonts.medium, fontSize: 12.5 },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
   sectionTitle: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 18 },
   viewAll: { flexDirection: "row", alignItems: "center", gap: 2 },

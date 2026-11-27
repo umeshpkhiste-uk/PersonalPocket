@@ -10,7 +10,8 @@ import { GlassRow } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { makeStyles } from "@/src/theme";
 import { usesNativeTabs } from "@/src/navigation";
-import { ALL_CATEGORIES, CATEGORY_META, getSummary } from "@/src/vault/schema";
+import { CATEGORY_META, getSummary } from "@/src/vault/schema";
+import { favoriteRecords } from "@/src/utils/helpers";
 import { useVault } from "@/src/vault/VaultContext";
 
 export default function Favorites() {
@@ -20,9 +21,7 @@ export default function Favorites() {
 
   const items = useMemo(
     () =>
-      ALL_CATEGORIES.flatMap((category) =>
-        (data?.[category] ?? []).filter((r) => r.favorite).map((record) => ({ category, record })),
-      ),
+      favoriteRecords(data),
     [data],
   );
 

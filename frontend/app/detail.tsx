@@ -15,12 +15,11 @@ import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { glass, makeStyles, useTheme } from "@/src/theme";
 import { formatCurrency, formatDate, initials } from "@/src/utils/format";
+import { isWebsite, toWebUrl } from "@/src/utils/validators";
 import { CATEGORY_META, Category, CustomField, getFields, getSummary, subtypeLabel } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
 
 const CURRENCY_KEYS = new Set(["balance", "principal", "amount", "currentValue", "emi", "outstanding"]);
-// Bare domains ("accounts.google.com") or full URLs; no spaces.
-const URL_RE = /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i;
 
 export default function Detail() {
   const styles = useStyles();
@@ -60,7 +59,7 @@ export default function Detail() {
   const secretField = mainFields.find((f) => f.type === "secret");
   const website = [...mainFields.filter((f) => f.type === "text").map((f) => String(record[f.key])), ...custom.map((f) => f.value)]
     .map((v) => v.trim())
-    .find((v) => URL_RE.test(v));
+    .find(isWebsite);
 
   const formatValue = (key: string, type: string, value: any): string => {
     if (type === "date") return formatDate(value);
@@ -164,7 +163,7 @@ export default function Detail() {
             <OutlineButton
               label="Open Website"
               icon="open-outline"
-              onPress={() => Linking.openURL(/^https?:\/\//i.test(website) ? website : `https://${website}`)}
+              onPress={() => Linking.openURL(toWebUrl(website))}
               testID="detail-open-website"
             />
           ) : null}

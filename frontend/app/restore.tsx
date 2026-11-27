@@ -10,6 +10,7 @@ import { GradientButton, IconTile, OutlineButton, SoftButton } from "@/src/compo
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { glass, makeStyles, useTheme } from "@/src/theme";
+import { isValidPin, sanitizePin } from "@/src/utils/validators";
 import { useVault } from "@/src/vault/VaultContext";
 
 export default function Restore() {
@@ -42,7 +43,7 @@ export default function Restore() {
 
   const onRestore = async () => {
     if (!text.trim()) return setError("Choose or paste a backup first.");
-    if (!/^\d{6}$/.test(pin)) return setError("Enter the 6-digit PIN that was used when this backup was made.");
+    if (!isValidPin(pin)) return setError("Enter the 6-digit PIN that was used when this backup was made.");
     setBusy(true);
     const res = await restoreBackup(text, pin);
     setBusy(false);
@@ -110,7 +111,7 @@ export default function Restore() {
             style={styles.pinInput}
             value={pin}
             onChangeText={(v) => {
-              setPin(v.replace(/\D/g, "").slice(0, 6));
+              setPin(sanitizePin(v));
               setError("");
             }}
             placeholder="6-digit PIN used when the backup was made"

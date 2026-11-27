@@ -12,7 +12,7 @@ import { ErrorBoundary } from "@/src/components/shared/error-boundary";
 import { PHONE_FRAME_ID } from "@/src/components/shared/FrameModal";
 import { PrivacyCover } from "@/src/components/auth/PrivacyCover";
 import { ToastProvider } from "@/src/components/shared/Toast";
-import { queryClient } from "@/src/services/query-client";
+import { queryClient } from "@/src/services/api";
 import { useTheme } from "@/src/theme";
 import { useVault, VaultProvider } from "@/src/vault/VaultContext";
 

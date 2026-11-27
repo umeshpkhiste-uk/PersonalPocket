@@ -15,7 +15,7 @@ import { useToast } from "@/src/components/shared/Toast";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
-import { genId } from "@/src/utils/format";
+import { genId } from "@/src/utils/helpers";
 import {
   CATEGORY_META,
   Category,

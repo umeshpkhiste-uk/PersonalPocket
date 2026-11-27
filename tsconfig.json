@@ -1,0 +1,12 @@
+{
+  "//": "Root config for TypeScript outside the app (scripts/*.ts). The app uses frontend/tsconfig.json.",
+  "extends": "./frontend/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "typeRoots": ["./frontend/node_modules/@types"],
+    "types": ["node"]
+  },
+  "include": ["scripts/**/*.ts", "frontend/src/types/*.d.ts"],
+  "exclude": []
+}

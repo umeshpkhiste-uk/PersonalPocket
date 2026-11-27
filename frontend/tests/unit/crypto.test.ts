@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
-import { webcrypto } from "node:crypto";
-import { mock, test } from "node:test";
+import { test } from "node:test";
 
-// expo-crypto is a native module; Node's CSPRNG stands in for it.
-mock.module("expo-crypto", {
-  namedExports: { getRandomBytesAsync: async (n: number) => webcrypto.getRandomValues(new Uint8Array(n)) },
-});
-const { decryptString, deriveKey, encryptString, randomHex, sha256 } = await import("../../src/services/crypto.ts");
+import { decryptString, deriveKey, encryptString, randomHex, sha256 } from "@/src/services/crypto";
+
+const SALT = "00112233445566778899aabbccddeeff";
 
 test("randomHex returns the requested number of random bytes", async () => {
   const a = await randomHex(16);
@@ -15,28 +12,25 @@ test("randomHex returns the requested number of random bytes", async () => {
 });
 
 test("deriveKey is deterministic per PIN + salt and differs otherwise", () => {
-  const salt = "00112233445566778899aabbccddeeff";
-  const key = deriveKey("123456", salt);
+  const key = deriveKey("123456", SALT);
   assert.match(key, /^[0-9a-f]{64}$/);
-  assert.equal(key, deriveKey("123456", salt));
-  assert.notEqual(key, deriveKey("123457", salt));
+  assert.equal(key, deriveKey("123456", SALT));
+  assert.notEqual(key, deriveKey("123457", SALT));
   assert.notEqual(key, deriveKey("123456", "ffeeddccbbaa99887766554433221100"));
 });
 
 test("encrypt/decrypt round-trips and hides the plaintext", () => {
-  const key = deriveKey("123456", "00112233445566778899aabbccddeeff");
-  const secret = "gmail password: hunter2";
-  const ct = encryptString(secret, key);
+  const key = deriveKey("123456", SALT);
+  const ct = encryptString("gmail password: hunter2", key);
   assert.ok(!ct.includes("hunter2"));
-  assert.equal(decryptString(ct, key), secret);
+  assert.equal(decryptString(ct, key), "gmail password: hunter2");
 });
 
 test("a wrong key never yields the plaintext", () => {
-  const salt = "00112233445566778899aabbccddeeff";
-  const ct = encryptString("top secret", deriveKey("123456", salt));
+  const ct = encryptString("top secret", deriveKey("123456", SALT));
   let out = "";
   try {
-    out = decryptString(ct, deriveKey("654321", salt));
+    out = decryptString(ct, deriveKey("654321", SALT));
   } catch {
     // malformed UTF-8 throws — also a correct rejection
   }

@@ -4,26 +4,29 @@ Offline, PIN-encrypted personal vault (credentials, banking, investments, loans,
 Expo 57 + React Native + expo-router, shipped to the web on Vercel and to Android/iOS via EAS.
 
 ## Layout
-- `frontend/` — the app (Vercel and EAS build from here)
+- `frontend/` — the app (Vercel, EAS and the Dockerfile build from here)
   - `app/` — expo-router screens. `(tabs)/` = Home, Categories, Favorites, Settings (`more.tsx`).
     Stack screens: `detail`, `form`, `category`, `change-pin`, `restore`, `info`, `setup`, `unlock`.
-  - `src/components/auth/` — PinPad, PrivacyCover
-  - `src/components/records/` — CategoryScreen, RecordCard, Field, DetailRow, ChipRow, CustomFieldRow
-  - `src/components/shared/` — ui.tsx (buttons, rows, AppLogo), FrameModal, ScreenBackground, Toast, SearchBar, ConfirmSheet, EmptyState, error-boundary
-  - `src/services/` — crypto.ts (PBKDF2 + AES), storage/ (device/browser storage), query-client.ts
-  - `src/vault/` — VaultContext.tsx (state, backup/restore, change PIN), schema.ts (categories, fields)
-  - `src/utils/` — format helpers; `src/types/` — module declarations; `src/theme.ts`, `src/navigation.ts`, `src/typography.ts`
-  - `tests/unit/`, `tests/integration/` — Node test runner; `tests/e2e/smoke.md` — browser checklist
+  - `src/components/` — `auth/` (PinPad, PrivacyCover), `dashboard/` (StatsGrid, RecentItems), `records/` (CategoryScreen, RecordCard, Field, DetailRow, ChipRow, CustomFieldRow), `shared/` (ui.tsx, FrameModal, ScreenBackground, Toast, SearchBar, ConfirmSheet, EmptyState, error-boundary)
+  - `src/services/` — `crypto.ts` (PBKDF2 + AES), `auth.ts` (PIN → key/verifier), `database.ts` (storage keys, seal/open vault, backups, restore merge), `storage/` (device/browser storage), `api.ts` (QueryClient; no network use for vault data)
+  - `src/vault/` — `VaultContext.tsx` (React state + I/O, calls the services), `schema.ts` (categories, fields, sample data)
+  - `src/utils/` — `helpers.ts` (genId, allRecords, favoriteRecords), `validators.ts` (PIN, website), `format.ts`, `logger.ts` (the only place to log; redacts key-like strings)
+  - `src/types/index.ts` — shared types (VaultStatus, VaultSettings, ActionResult, BackupFile, re-exported record types)
+  - `src/tests/` — Node test tooling (`register.mjs` alias loader, `shims/` for native modules)
+  - `tests/unit/`, `tests/integration/` — app tests (`npm test`); `tests/e2e/smoke.md` — browser checklist
+- `backend/` — unused FastAPI stub (the app has no server); its tests are in root `tests/` (pytest)
 - `docs/` — architecture.md, api-reference.md, onboarding.md, DEPLOY_VERCEL.md, design_guidelines.json
-- `scripts/` — setup.sh, deploy.sh
-- `backend/` — unused FastAPI stub (the app has no server); `store/` — Play Store listing and assets
-- `.claude/` — commands (review, deploy, test-all, bootstrap), skills, agents, hooks
+- `scripts/` — setup.sh, deploy.sh, seed-db.sh (writes an encrypted demo backup to restore)
+- `docker/` + `Dockerfile` — self-hosted static build (nginx)
+- `.claude/` — commands (review, deploy, test-all, bootstrap), skills, agents, hooks, plugins/ (vault-guard)
+- `.mcp.json` — project MCP servers (chrome-devtools, used by the verify-web skill)
 
-## Commands (run in `frontend/`)
+## Commands
+At the repo root: `npm run dev | typecheck | lint | test | test:backend | build:web | seed | deploy`. In `frontend/`:
 - Dev server: `npx expo start --web --port 8081` (do not set `CI=1`, it disables file watching)
 - Type check: `npm run typecheck` (3 known pre-existing errors: PrivacyCover `absoluteFillObject`, `theme.ts` useTheme typing)
 - Tests: `npm test` (Node 22+, no extra deps; see `.claude/skills/test-writer`)
-- Lint: `npm run lint`
+- Lint: `npm run lint` (3 known pre-existing errors in VaultContext.tsx from the React Compiler rules)
 - Web build (what Vercel runs): `npx expo export --platform web`
 
 ## Rules
@@ -33,7 +36,9 @@ Expo 57 + React Native + expo-router, shipped to the web on Vercel and to Androi
 - Pop-ups use `FrameModal` (`components/shared`), never RN `Modal` (it must stay inside the desktop phone frame).
 - Back buttons use `goBack(fallback)`, never `router.back()` (breaks after a web refresh).
 - Text must fit at 320px width; check 320 / 375 / 412px before shipping UI changes.
-- New components go in `components/auth|records|shared`; imports use the `@/src/...` alias.
+- New components go in `components/auth|dashboard|records|shared`; imports use the `@/src/...` alias.
+- Vault logic goes in `services/` (RN-free, tested); `VaultContext` only wires state and storage to it.
+- Log only through `src/utils/logger.ts`; validate input with `src/utils/validators.ts`.
 
 ## Shipping
 After any change: commit to `main`, push, and confirm the Vercel deploy is live at

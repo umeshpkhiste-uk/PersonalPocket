@@ -1,6 +1,6 @@
 // Record model, per-type field schema, display helpers and sample data.
 
-import { genId } from "@/src/utils/format";
+import { genId } from "../utils/helpers";
 
 export type Category =
   | "credentials"

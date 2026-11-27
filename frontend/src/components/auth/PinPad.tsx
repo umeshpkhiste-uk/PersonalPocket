@@ -12,7 +12,7 @@ import Animated, {
 import { fonts } from "@/src/typography";
 import { makeStyles, useTheme } from "@/src/theme";
 
-const PIN_LENGTH = 6;
+import { PIN_LENGTH } from "@/src/utils/validators";
 
 interface PinPadProps {
   pin: string;
@@ -138,7 +138,6 @@ export function PinPad({
   );
 }
 
-export { PIN_LENGTH };
 
 const useStyles = makeStyles((colors) => ({
   container: { alignItems: "center", gap: 28 },

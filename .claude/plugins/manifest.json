@@ -1,0 +1,12 @@
+{
+  "name": "personalpocket-local",
+  "owner": { "name": "PersonalPocket" },
+  "metadata": { "description": "Project-local Claude Code plugins for PersonalPocket." },
+  "plugins": [
+    {
+      "name": "vault-guard",
+      "source": "./plugins/vault-guard",
+      "description": "Flags edits that break PersonalPocket's rules: router.back(), raw console logging, React Native Modal, network calls in vault code."
+    }
+  ]
+}

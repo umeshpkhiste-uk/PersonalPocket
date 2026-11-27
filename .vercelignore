@@ -12,3 +12,8 @@
 /scripts/
 /.env.example
 /frontend/tests/
+/Dockerfile
+/.dockerignore
+/docker/
+/.mcp.json
+/demo-backup.json

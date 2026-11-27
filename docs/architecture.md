@@ -3,15 +3,21 @@
 PersonalPocket is a single Expo app (iOS, Android, web) with **no server**. Everything is stored encrypted on the device.
 
 ```
- screens (frontend/app, expo-router)
+ screens (frontend/app, expo-router)  ── components/{auth,dashboard,records,shared}
         │  useVault()
         ▼
- VaultProvider (src/vault/VaultContext.tsx) ── schema.ts (categories, fields, summaries)
-        │                      │
-        ▼                      ▼
- services/crypto.ts      services/storage/ (AsyncStorage + SecureStore; localStorage on web)
- PBKDF2 → AES
+ VaultProvider (src/vault/VaultContext.tsx)   React state + storage I/O only
+        │
+        ├── services/auth.ts       PIN → salt, key, verifier
+        ├── services/database.ts   storage keys, seal/open vault, backup files, restore merge
+        │        └── services/crypto.ts   PBKDF2-SHA256 → AES
+        └── services/storage/      AsyncStorage + SecureStore (localStorage on web)
+
+ utils/  helpers · validators · format · logger        types/index.ts  shared types
 ```
+
+`services/auth.ts`, `services/database.ts`, `services/crypto.ts`, `utils/*` and `vault/schema.ts` have no React Native
+imports, so they run under Node and are covered by `frontend/tests` (`npm test`).
 
 ## Unlock flow
 1. Setup: random 16-byte salt → `deriveKey(pin, salt)` (PBKDF2-SHA256, 15k iterations) → store `pp_salt` and `pp_verifier = sha256(key)`.
@@ -40,4 +46,9 @@ Restore derives the key from the backup's salt + entered PIN and merges by recor
 - On wide web screens `app/_layout.tsx` renders the app inside a 430×932 phone frame; `FrameModal` portals pop-ups into it.
 
 ## Deploy
-Vercel builds `frontend/` with `expo export --platform web` (see `vercel.json`). Native builds use EAS (`frontend/eas.json`).
+- Vercel builds `frontend/` with `expo export --platform web` (see `vercel.json`).
+- Self-hosting: `Dockerfile` builds the same static export and serves it with nginx (`docker/nginx.conf`, SPA fallback + the same cache headers).
+- Native builds use EAS (`frontend/eas.json`).
+
+## Backend
+`backend/server.py` is an unused FastAPI + Mongo stub from the project template; the app never calls it. Its tests are in the root `tests/`.

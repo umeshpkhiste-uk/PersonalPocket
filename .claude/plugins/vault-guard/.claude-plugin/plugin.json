@@ -1,0 +1,7 @@
+{
+  "name": "vault-guard",
+  "version": "1.0.0",
+  "author": { "name": "PersonalPocket" },
+  "description": "Flags edits that break PersonalPocket's rules: router.back(), raw console logging, React Native Modal, network calls in vault code.",
+  "hooks": "./hooks/hooks.json"
+}

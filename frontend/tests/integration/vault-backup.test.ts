@@ -1,45 +1,48 @@
+// Full vault lifecycle using the same services VaultContext uses: setup → save → backup → change PIN → restore.
 import assert from "node:assert/strict";
-import { webcrypto } from "node:crypto";
-import { mock, test } from "node:test";
+import { test } from "node:test";
 
-mock.module("expo-crypto", {
-  namedExports: { getRandomBytesAsync: async (n: number) => webcrypto.getRandomValues(new Uint8Array(n)) },
+import { createPinCredentials, keyForPin } from "@/src/services/auth";
+import { buildBackup, mergeVaults, openBackup, openVault, parseBackup, sealVault } from "@/src/services/database";
+import { buildSampleData } from "@/src/vault/schema";
+
+test("a backup made before a PIN change restores deleted items afterwards", async () => {
+  // setup with PIN A and sample data
+  const a = await createPinCredentials("123456");
+  let data = buildSampleData();
+  let stored = sealVault(data, a.key);
+  const total = Object.values(data).flat().length;
+  assert.ok(total > 0);
+
+  // unlock with PIN A
+  const keyA = keyForPin("123456", a.salt, a.verifier)!;
+  assert.deepEqual(openVault(stored, keyA), data);
+
+  // export a backup under PIN A
+  const backupText = JSON.stringify(buildBackup(data, keyA, a.salt));
+
+  // change PIN to B (new salt), then delete a record
+  const b = await createPinCredentials("246810");
+  const deleted = data.credentials[0];
+  data = { ...data, credentials: data.credentials.slice(1) };
+  stored = sealVault(data, b.key);
+  assert.equal(keyForPin("123456", b.salt, b.verifier), null, "old PIN no longer unlocks");
+
+  // restore the old backup with the old PIN — this device's salt is now B's, the backup carries A's
+  const restored = openBackup(parseBackup(backupText)!, "123456", b.salt);
+  assert.ok(restored);
+  const { next, added, updated } = mergeVaults(openVault(stored, b.key), restored);
+  assert.equal(added, 1);
+  assert.equal(updated, 0);
+  assert.ok(next.credentials.some((r) => r.id === deleted.id));
+  assert.equal(Object.values(next).flat().length, total);
 });
-const { decryptString, deriveKey, encryptString, randomHex, sha256 } = await import("../../src/services/crypto.ts");
 
-// Mirrors how VaultContext seals the vault: salted key, sha256 verifier, AES over the JSON.
-async function seal(pin: string, data: unknown) {
-  const salt = await randomHex(16);
-  const key = deriveKey(pin, salt);
-  return { salt, verifier: sha256(key), blob: encryptString(JSON.stringify(data), key) };
-}
-
-function open(pin: string, sealed: { salt: string; verifier: string; blob: string }) {
-  const key = deriveKey(pin, sealed.salt);
-  if (sha256(key) !== sealed.verifier) return null;
-  return JSON.parse(decryptString(sealed.blob, key));
-}
-
-const data = { credentials: [{ id: "1", site: "bank.example", password: "s3cret!" }], notes: [] };
-
-test("a sealed vault opens with the right PIN and keeps every field", async () => {
-  const sealed = await seal("246810", data);
-  assert.deepEqual(open("246810", sealed), data);
-});
-
-test("the wrong PIN is rejected by the verifier before decrypting", async () => {
-  assert.equal(open("000000", await seal("246810", data)), null);
-});
-
-test("nothing readable leaks into the stored blob", async () => {
-  const sealed = await seal("246810", data);
-  const stored = JSON.stringify(sealed);
-  for (const s of ["s3cret!", "bank.example", "246810"]) assert.ok(!stored.includes(s), s);
-});
-
-test("sealing the same data twice uses a fresh salt each time", async () => {
-  const a = await seal("111111", data);
-  const b = await seal("111111", data);
-  assert.notEqual(a.salt, b.salt);
-  assert.notEqual(a.blob, b.blob);
+test("the stored vault and the backup contain no readable record text", async () => {
+  const c = await createPinCredentials("123456");
+  const data = buildSampleData();
+  const blob = sealVault(data, c.key) + JSON.stringify(buildBackup(data, c.key, c.salt));
+  const sampleText = JSON.stringify(data).match(/"(?:title|site|name|username)":"([^"]{4,})"/g) ?? [];
+  assert.ok(sampleText.length > 0);
+  for (const kv of sampleText) assert.ok(!blob.includes(kv.split(":")[1].replace(/"/g, "")), kv);
 });

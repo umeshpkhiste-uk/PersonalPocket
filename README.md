@@ -7,31 +7,43 @@ Live web app: https://personal-pocket-nu.vercel.app
 
 ```
 PersonalPocket/
-├── CLAUDE.md                 # project guide and rules for Claude Code
+├── CLAUDE.md                     # project guide and rules for Claude Code
 ├── .claude/
-│   ├── settings.json         # shared permissions + hooks (settings.local.json is personal, git-ignored)
-│   ├── commands/             # /review, /deploy, /test-all, /bootstrap
-│   ├── skills/               # code-review (scripts, references, assets), test-writer, security-audit, refactor, verify-web
-│   ├── agents/               # code-reviewer, test-writer, security-auditor, devops-sre
-│   └── hooks/                # protect-secrets.sh
-├── frontend/                 # Expo app (iOS, Android, web)
-│   ├── app/                  # screens (expo-router)
+│   ├── settings.json             # shared permissions + hooks
+│   ├── settings.local.json       # personal, git-ignored
+│   ├── commands/                 # review, deploy, test-all, bootstrap
+│   ├── skills/                   # code-review/ (scripts, references, assets), test-writer, security-audit, refactor, verify-web
+│   ├── agents/                   # code-reviewer, test-writer, security-auditor, devops-sre
+│   ├── hooks/                    # protect-secrets.sh
+│   └── plugins/
+│       ├── manifest.json         # local plugin marketplace
+│       └── vault-guard/          # flags edits that break project rules
+├── .mcp.json                     # project MCP servers (chrome-devtools)
+├── frontend/                     # Expo app (iOS, Android, web)
+│   ├── app/                      # screens (expo-router)
 │   ├── src/
-│   │   ├── components/       # auth/, records/, shared/
-│   │   ├── services/         # crypto.ts, storage/, query-client.ts
-│   │   ├── vault/            # VaultContext.tsx, schema.ts
-│   │   ├── utils/            # format.ts
-│   │   └── types/
-│   ├── tests/                # unit/, integration/, e2e/
-│   ├── assets/               # logo, icons, splash, fonts
+│   │   ├── components/           # auth/, dashboard/, records/, shared/
+│   │   ├── services/             # api.ts, auth.ts, database.ts, crypto.ts, storage/
+│   │   ├── utils/                # logger.ts, validators.ts, helpers.ts, format.ts
+│   │   ├── types/                # index.ts
+│   │   ├── vault/                # VaultContext.tsx, schema.ts
+│   │   └── tests/                # Node test tooling (alias loader, native shims)
+│   ├── tests/                    # unit/, integration/, e2e/  (npm test)
+│   ├── assets/
 │   ├── package.json
 │   └── tsconfig.json
-├── docs/                     # architecture, api-reference, onboarding, deploy notes
-├── scripts/                  # setup.sh, deploy.sh
-├── backend/                  # unused API stub
-├── store/                    # Play Store listing and assets
+├── backend/                      # unused FastAPI stub
+├── tests/                        # backend tests: unit/, integration/, e2e/  (pytest)
+├── docs/                         # architecture, api-reference, onboarding, deploy notes
+├── scripts/                      # setup.sh, deploy.sh, seed-db.sh
+├── docker/ + Dockerfile          # self-hosted static web build (nginx)
+├── store/                        # Play Store listing and assets
+├── package.json                  # root scripts (delegate to frontend/ and backend/)
+├── tsconfig.json                 # TypeScript for root scripts/
 ├── .env.example
-└── vercel.json               # web deploy config
+├── .gitignore
+├── vercel.json
+└── README.md
 ```
 
 ## Run locally
@@ -40,4 +52,15 @@ cd frontend
 npm install
 npx expo start --web --port 8081
 ```
-Or run `scripts/setup.sh`. Tests: `cd frontend && npm test`. New here? Start with `docs/onboarding.md`.
+Or from the repo root: `npm run setup`, then `npm run dev`.
+
+| Task | Command (repo root) |
+|---|---|
+| App tests | `npm test` |
+| Backend tests | `npm run test:backend` |
+| Type check / lint | `npm run typecheck` / `npm run lint` |
+| Demo data | `npm run seed` → restore `demo-backup.json` (PIN 123456) in Settings |
+| Deploy | `npm run deploy -- "message"` |
+| Docker | `npm run docker:build && npm run docker:run` → http://localhost:8080 |
+
+New here? Start with `docs/onboarding.md`.

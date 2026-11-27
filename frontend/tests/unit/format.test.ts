@@ -1,16 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { formatDate, genId, initials } from "../../src/utils/format.ts";
+import { formatDate, initials } from "@/src/utils/format";
 
 test("initials takes the first letter of up to two words", () => {
   assert.equal(initials("google account settings"), "GA");
   assert.equal(initials(""), "?");
   assert.equal(initials(undefined), "?");
-});
-
-test("genId returns unique ids", () => {
-  assert.notEqual(genId(), genId());
 });
 
 test("formatDate shows a dash for missing dates and echoes invalid ones", () => {

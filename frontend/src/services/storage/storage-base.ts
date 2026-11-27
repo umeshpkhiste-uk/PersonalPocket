@@ -1,6 +1,8 @@
 // Abstract base for the storage wrapper — shared types + helpers.
 // Concrete implementations live in index.ts (native) and index.web.ts (web).
 
+import { logger } from "@/src/utils/logger";
+
 export type StorageItemKey = string;
 export type StorageItemValue = string | number | boolean | null;
 
@@ -10,7 +12,7 @@ export type AssertNoExtras<T extends never> = T;
 
 export abstract class StorageBase {
   protected warn(op: string, key: StorageItemKey, e: unknown) {
-    console.warn(`[storage] ${op}(${key}) failed`, e);
+    logger.warn(`[storage] ${op}(${key}) failed`, e);
   }
 
   // raw is whatever AsyncStorage / SecureStore returned: a JSON-encoded string

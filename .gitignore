@@ -98,3 +98,6 @@ credentials.json
 
 # Original logo artwork (resized copies live in frontend/assets/images)
 /PersonalPocket Secure Vault Icon.png
+
+# Output of scripts/seed-db.sh
+demo-backup.json

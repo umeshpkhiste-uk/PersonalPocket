@@ -1,0 +1,14 @@
+**/node_modules
+**/.expo
+frontend/dist
+.git
+.claude
+backend
+store
+docs
+tests
+memory
+test_reports
+*.png
+!frontend/**/*.png
+.env*
