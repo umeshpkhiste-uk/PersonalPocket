@@ -9,7 +9,8 @@
 .gitconfig
 
 # Claude Code local tooling state (not part of the app)
-.claude/
+.claude/settings.local.json
+.claude/worktrees/
 
 # Dependencies
 node_modules/

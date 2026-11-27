@@ -1,5 +1,5 @@
 // Design tokens for PersonalPocket — calm, premium, trust-critical vault.
-// Light theme. Keys match the "color" block of /app/design_guidelines.json.
+// Light theme. Keys match the "color" block of docs/design_guidelines.json.
 // Components build StyleSheets with makeStyles() and read colors with useTheme().
 
 import { useMemo } from "react";
