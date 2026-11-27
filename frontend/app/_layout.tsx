@@ -3,12 +3,13 @@ import { router, Stack, useRootNavigationState, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { LogBox, View } from "react-native";
+import { LogBox, Platform, useWindowDimensions, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/src/components/error-boundary";
+import { PHONE_FRAME_ID } from "@/src/components/FrameModal";
 import { PrivacyCover } from "@/src/components/PrivacyCover";
 import { ToastProvider } from "@/src/components/Toast";
 import { queryClient } from "@/src/query-client";
@@ -40,6 +41,36 @@ function LockGate() {
   }, [status, segments, navState?.key]);
 
   return null;
+}
+
+// Phone frame for wide web screens; real phones and narrow windows stay full-bleed.
+const PHONE_W = 430;
+const PHONE_H = 932;
+
+function PhoneFrame({ children }: { children: React.ReactNode }) {
+  const { colors } = useTheme();
+  const { width, height } = useWindowDimensions();
+  if (Platform.OS !== "web" || width < PHONE_W + 48) return <>{children}</>;
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.brandTertiary, alignItems: "center", justifyContent: "center" }}>
+      <View
+        nativeID={PHONE_FRAME_ID}
+        style={{
+          width: PHONE_W,
+          height: Math.min(PHONE_H, height - 48),
+          borderRadius: 44,
+          borderWidth: 10,
+          borderColor: colors.surfaceInverse,
+          overflow: "hidden",
+          backgroundColor: colors.surface,
+          boxShadow: "0 30px 80px rgba(10, 66, 80, 0.25)",
+          transform: "translateZ(0)", // contain position:fixed overlays (sheets, toasts) inside the frame
+        }}
+      >
+        {children}
+      </View>
+    </View>
+  );
 }
 
 function RootNavigator() {
@@ -80,7 +111,9 @@ export default function RootLayout() {
               <VaultProvider>
                 <ToastProvider>
                   <StatusBar style="auto" />
-                  <RootNavigator />
+                  <PhoneFrame>
+                    <RootNavigator />
+                  </PhoneFrame>
                 </ToastProvider>
               </VaultProvider>
             </KeyboardProvider>

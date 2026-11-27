@@ -1,7 +1,8 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { useState } from "react";
-import { Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, Text, TextInput, View } from "react-native";
+import { FrameModal } from "@/src/components/FrameModal";
 
 import { fonts } from "@/src/typography";
 import { makeStyles, useTheme } from "@/src/theme";
@@ -44,7 +45,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
           </Text>
           <Ionicons name="chevron-down" size={18} color={colors.muted} />
         </Pressable>
-        <Modal visible={selectOpen} transparent animationType="fade" onRequestClose={() => setSelectOpen(false)}>
+        <FrameModal visible={selectOpen} transparent animationType="fade" onRequestClose={() => setSelectOpen(false)}>
           <Pressable style={styles.backdrop} onPress={() => setSelectOpen(false)} />
           <View style={styles.selectSheet}>
             {field.options?.map((o) => (
@@ -62,7 +63,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
               </Pressable>
             ))}
           </View>
-        </Modal>
+        </FrameModal>
       </View>
     );
   }

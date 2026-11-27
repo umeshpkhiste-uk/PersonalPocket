@@ -1,5 +1,6 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { FrameModal } from "@/src/components/FrameModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { fonts } from "@/src/typography";
@@ -33,7 +34,7 @@ export function ConfirmSheet({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel} statusBarTranslucent>
+    <FrameModal visible={visible} transparent animationType="fade" onRequestClose={onCancel} statusBarTranslucent>
       <Pressable style={styles.backdrop} onPress={onCancel} testID="confirm-backdrop" />
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]} testID="confirm-sheet">
         <View style={styles.handle} />
@@ -53,7 +54,7 @@ export function ConfirmSheet({
           <Text style={styles.cancelText}>{cancelLabel}</Text>
         </Pressable>
       </View>
-    </Modal>
+    </FrameModal>
   );
 }
 

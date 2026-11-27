@@ -1,7 +1,8 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { FrameModal } from "@/src/components/FrameModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { fonts } from "@/src/typography";
@@ -182,7 +183,7 @@ export default function Home() {
         <Text style={styles.fabText}>Add Item</Text>
       </Pressable>
 
-      <Modal visible={addPickerOpen} transparent animationType="fade" onRequestClose={() => setAddPickerOpen(false)}>
+      <FrameModal visible={addPickerOpen} transparent animationType="fade" onRequestClose={() => setAddPickerOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setAddPickerOpen(false)} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
           <View style={styles.handle} />
@@ -201,7 +202,7 @@ export default function Home() {
             </Pressable>
           ))}
         </View>
-      </Modal>
+      </FrameModal>
     </View>
   );
 }

@@ -56,7 +56,9 @@ export default function TabsLayout() {
           ...(Platform.OS === "web" ? { height: 64 } : {}),
         },
         tabBarItemStyle: { alignSelf: "center" },
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11 },
+        // 6 tabs on a 360px phone leave 60px each, minus the tab's fixed 5px side padding.
+        // 10px label + negative margin lets "Investments" (57px) use the full tab width instead of "Investme…".
+        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 10, letterSpacing: -0.2, marginHorizontal: -5, maxWidth: 999 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: icon("home-outline") }} />
