@@ -1,7 +1,7 @@
 {
   "name": "personalpocket",
   "private": true,
-  "description": "PersonalPocket — offline, PIN-encrypted personal vault. Root scripts delegate to frontend/ (the Expo app) and backend/.",
+  "description": "PersonalPocket \u2014 offline, PIN-encrypted personal vault. Root scripts delegate to frontend/ (the Expo app) and backend/.",
   "scripts": {
     "setup": "sh scripts/setup.sh",
     "dev": "cd frontend && npx expo start --web --port 8081",
@@ -17,12 +17,5 @@
   },
   "engines": {
     "node": ">=22"
-  },
-  "dependencies": {
-    "expo": "^58.1.0"
-  },
-  "devDependencies": {
-    "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
   }
 }

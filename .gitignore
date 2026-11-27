@@ -101,3 +101,7 @@ credentials.json
 
 # Output of scripts/seed-db.sh
 demo-backup.json
+
+# Root is not an Expo project — run the app from frontend/ (npm run dev). Ignore artifacts of `expo start` run at the root.
+/.expo/
+/package-lock.json
