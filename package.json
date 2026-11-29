@@ -3,6 +3,7 @@
   "private": true,
   "description": "PersonalPocket \u2014 offline, PIN-encrypted personal vault. Root scripts delegate to frontend/ (the Expo app) and backend/.",
   "scripts": {
+    "start": "cd frontend && npx expo start",
     "setup": "sh scripts/setup.sh",
     "dev": "cd frontend && npx expo start --web --port 8081",
     "typecheck": "npm --prefix frontend run typecheck",

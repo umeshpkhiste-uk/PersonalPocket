@@ -36,7 +36,7 @@ export function PrivacyCover() {
 
 const useStyles = makeStyles((colors) => ({
   cover: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     gap: 12,

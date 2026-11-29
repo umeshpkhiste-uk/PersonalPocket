@@ -1,7 +1,7 @@
 # PersonalPocket — project guide for Claude Code
 
 Offline, PIN-encrypted personal vault (credentials, banking, investments, loans, notes, keys, IDs, licenses).
-Expo 57 + React Native + expo-router, shipped to the web on Vercel and to Android/iOS via EAS.
+Expo SDK 58 + React Native 0.88 + expo-router, shipped to the web on Vercel and to Android/iOS via EAS.
 
 ## Layout
 - `frontend/` — the app (Vercel, EAS and the Dockerfile build from here)
@@ -23,8 +23,9 @@ Expo 57 + React Native + expo-router, shipped to the web on Vercel and to Androi
 
 ## Commands
 At the repo root: `npm run dev | typecheck | lint | test | test:backend | build:web | seed | deploy`. In `frontend/`:
-- Dev server: `npx expo start --web --port 8081` (do not set `CI=1`, it disables file watching)
-- Type check: `npm run typecheck` (1 known pre-existing error: PrivacyCover `absoluteFillObject`)
+- Dev server: `npx expo start --web --port 8081` (do not set `CI=1`, it disables file watching). Always run Expo from `frontend/`, never the repo root — the root is not an app (Expo Go shows "Unable to resolve ../../App").
+- Expo Go on phones runs only the current SDK; keep `frontend/` on it (`npx expo install expo@latest && npx expo install --fix`).
+- Type check: `npm run typecheck` (should report 0 errors)
 - Tests: `npm test` (Node 22+, no extra deps; see `.claude/skills/test-writer`)
 - Lint: `npm run lint` (3 known pre-existing errors in VaultContext.tsx from the React Compiler rules)
 - Web build (what Vercel runs): `npx expo export --platform web`

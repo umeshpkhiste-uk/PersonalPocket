@@ -4,7 +4,7 @@
 // The user picks Light / Dark / System in Settings (setThemePreference); System follows the device.
 
 import { useMemo, useSyncExternalStore } from "react";
-import { Appearance, Platform, StyleSheet, ViewStyle } from "react-native";
+import { Appearance, ImageStyle, Platform, StyleSheet, TextStyle, ViewStyle } from "react-native";
 
 export type ColorScheme = "light" | "dark";
 export type ThemePreference = "system" | ColorScheme;
@@ -175,9 +175,9 @@ export function useTheme(): { scheme: ColorScheme; colors: ThemeColors } {
   return { scheme, colors: themes[scheme] };
 }
 
-export function makeStyles<T extends StyleSheet.NamedStyles<T> | StyleSheet.NamedStyles<any>>(
-  factory: (colors: ThemeColors) => T & StyleSheet.NamedStyles<any>,
-): () => T {
+type NamedStyles = Record<string, ViewStyle | TextStyle | ImageStyle>;
+
+export function makeStyles<T extends NamedStyles>(factory: (colors: ThemeColors) => T): () => T {
   return function useStyles(): T {
     const { colors } = useTheme();
     return useMemo(() => StyleSheet.create(factory(colors)), [colors]);
