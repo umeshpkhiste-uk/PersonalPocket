@@ -13,7 +13,7 @@ import { useToast } from "@/src/components/shared/Toast";
 import { GradientButton, IconTile, OutlineButton, SoftButton } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
-import { glass, makeStyles, useTheme } from "@/src/theme";
+import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { formatCurrency, formatDate, initials } from "@/src/utils/format";
 import { isWebsite, toWebUrl } from "@/src/utils/validators";
 import { CATEGORY_META, Category, CustomField, getFields, getSummary, subtypeLabel } from "@/src/vault/schema";
@@ -224,7 +224,7 @@ const useStyles = makeStyles((colors) => ({
   content: { paddingHorizontal: 18, gap: 16 },
   hero: { alignItems: "center", gap: 6, paddingTop: 4 },
   heroBadge: {
-    ...glass,
+    ...glassStyle(colors),
     width: 96,
     height: 96,
     borderRadius: 48,
@@ -238,7 +238,7 @@ const useStyles = makeStyles((colors) => ({
   heroSub: { color: colors.onSurfaceTertiary, fontFamily: fonts.regular, fontSize: 15, textAlign: "center" },
   pill: { backgroundColor: colors.brandTertiary, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 5, marginTop: 4 },
   pillText: { color: colors.brandPrimary, fontFamily: fonts.semibold, fontSize: 12 },
-  card: { ...glass, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 4 },
+  card: { ...glassStyle(colors), borderRadius: 22, paddingHorizontal: 16, paddingVertical: 4 },
   actions: { gap: 12 },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
   infoLabel: { color: colors.muted, fontFamily: fonts.medium, fontSize: 12.5 },

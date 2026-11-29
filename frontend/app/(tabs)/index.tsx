@@ -12,7 +12,7 @@ import { RecentItems } from "@/src/components/dashboard/RecentItems";
 import { StatsGrid } from "@/src/components/dashboard/StatsGrid";
 import { AppLogo, IconTile } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
-import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
+import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { allRecords } from "@/src/utils/helpers";
 import { usesNativeTabs } from "@/src/navigation";
 import { ALL_CATEGORIES, CATEGORY_META, Category, getSummary, SUBTYPES } from "@/src/vault/schema";
@@ -143,7 +143,7 @@ const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { paddingHorizontal: 18, gap: 16 },
   topActions: { flexDirection: "row", justifyContent: "flex-end", gap: 10 },
-  roundBtn: { ...glass, width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  roundBtn: { ...glassStyle(colors), width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   hero: { flexDirection: "row", alignItems: "center", gap: 16, marginTop: -4 },
   brand: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 26 },
   tagline: { color: colors.onSurfaceTertiary, fontFamily: fonts.medium, fontSize: 14, marginTop: 2 },
@@ -152,7 +152,7 @@ const useStyles = makeStyles((colors) => ({
   sectionTitle: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 18 },
   viewAll: { flexDirection: "row", alignItems: "center", gap: 2 },
   viewAllText: { color: colors.brandPrimary, fontFamily: fonts.semibold, fontSize: 14 },
-  empty: { ...glass, flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, padding: 16 },
+  empty: { ...glassStyle(colors), flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, padding: 16 },
   emptyText: { flex: 1, color: colors.muted, fontFamily: fonts.regular, fontSize: 13 },
   // Sits 16px above the tab bar, aligned with the cards' right edge (content padding 18).
   fab: { position: "absolute", right: 18, borderRadius: 28, boxShadow: "0 10px 24px rgba(37,99,235,0.4)" } as any,

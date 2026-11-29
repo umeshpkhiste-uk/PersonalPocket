@@ -42,7 +42,7 @@ imports, so they run under Node and are covered by `frontend/tests` (`npm test`)
 Restore derives the key from the backup's salt + entered PIN and merges by record id; a record is replaced only if the backup copy is newer.
 
 ## UI
-- `src/theme.ts` — colour tokens, `glass` style, `brandGradient`.
+- `src/theme.ts` — colour tokens (light + dark), `glassStyle(colors)`, `brandGradient`.
 - `components/shared` — building blocks used everywhere (`ui.tsx`, `FrameModal`, `ScreenBackground`, `Toast`, …).
 - `components/records` — record lists, cards, form fields. `components/auth` — PIN pad, privacy cover.
 - On wide web screens `app/_layout.tsx` renders the app inside a 430×932 phone frame; `FrameModal` portals pop-ups into it.

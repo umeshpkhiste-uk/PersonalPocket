@@ -2,7 +2,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Pressable, TextInput, View } from "react-native";
 
 import { fonts } from "@/src/typography";
-import { glass, makeStyles, useTheme } from "@/src/theme";
+import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 
 interface SearchBarProps {
   value: string;
@@ -38,7 +38,7 @@ export function SearchBar({ value, onChangeText, placeholder }: SearchBarProps) 
 
 const useStyles = makeStyles((colors) => ({
   wrap: {
-    ...glass,
+    ...glassStyle(colors),
     flexDirection: "row",
     alignItems: "center",
     gap: 10,

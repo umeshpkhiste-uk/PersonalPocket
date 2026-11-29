@@ -11,7 +11,7 @@ import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { AppLogo, IconTile } from "@/src/components/shared/ui";
 import { useToast } from "@/src/components/shared/Toast";
 import { fonts } from "@/src/typography";
-import { glass, makeStyles, useTheme } from "@/src/theme";
+import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import type { ThemePreference } from "@/src/types";
 import { AUTO_LOCK_MAX, AUTO_LOCK_MIN, AUTO_LOCK_PRESETS, formatMinutes, parseAutoLockMinutes } from "@/src/utils/validators";
 import { useVault } from "@/src/vault/VaultContext";
@@ -363,7 +363,7 @@ const useStyles = makeStyles((colors) => ({
     marginTop: 14,
     marginLeft: 4,
   },
-  group: { ...glass, borderRadius: 22, overflow: "hidden" },
+  group: { ...glassStyle(colors), borderRadius: 22, overflow: "hidden" },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -395,7 +395,7 @@ const useStyles = makeStyles((colors) => ({
   customError: { color: colors.error, fontFamily: fonts.medium, fontSize: 12.5, marginTop: 6 },
   divider: { height: 1, backgroundColor: colors.divider, marginLeft: 64 },
   aboutCard: {
-    ...glass,
+    ...glassStyle(colors),
     flexDirection: "row",
     alignItems: "center",
     gap: 12,

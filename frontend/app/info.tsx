@@ -8,7 +8,7 @@ import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { AppLogo, IconTile } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
-import { glass, makeStyles, useTheme } from "@/src/theme";
+import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 
 type Page = "about" | "privacy" | "help";
 
@@ -149,7 +149,7 @@ const useStyles = makeStyles((colors) => ({
   content: { paddingHorizontal: 18, gap: 12, paddingTop: 8 },
   hero: { alignItems: "center", gap: 10, paddingVertical: 8 },
   version: { color: colors.muted, fontFamily: fonts.medium, fontSize: 13 },
-  card: { ...glass, flexDirection: "row", gap: 14, borderRadius: 20, padding: 16 },
+  card: { ...glassStyle(colors), flexDirection: "row", gap: 14, borderRadius: 20, padding: 16 },
   cardTitle: { color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 15 },
   cardBody: { color: colors.onSurfaceTertiary, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20 },
 }));

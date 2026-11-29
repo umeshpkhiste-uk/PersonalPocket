@@ -1,7 +1,7 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Pressable, Text, View } from "react-native";
 
-import { glass, makeStyles } from "@/src/theme";
+import { glassStyle, makeStyles } from "@/src/theme";
 import { fonts } from "@/src/typography";
 
 export interface Stat {
@@ -36,7 +36,7 @@ export function StatsGrid({ stats }: { stats: Stat[] }) {
 
 const useStyles = makeStyles((colors) => ({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  stat: { ...glass, flexBasis: "46%", flexGrow: 1, borderRadius: 20, paddingVertical: 16, alignItems: "center", gap: 4 },
+  stat: { ...glassStyle(colors), flexBasis: "46%", flexGrow: 1, borderRadius: 20, paddingVertical: 16, alignItems: "center", gap: 4 },
   value: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 22, marginTop: 2 },
   label: { color: colors.muted, fontFamily: fonts.medium, fontSize: 12.5 },
 }));

@@ -369,7 +369,7 @@ export function getSummary(category: Category, rec: VaultRecord): RecordSummary 
 
 function toNum(v: any): number | undefined {
   if (v === undefined || v === null || v === "") return undefined;
-  const n = typeof v === "string" ? parseFloat(v) : v;
+  const n = typeof v === "string" ? parseFloat(v.replace(/[,\s₹]/g, "")) : v; // "1,50,000" → 150000
   return isNaN(n) ? undefined : n;
 }
 

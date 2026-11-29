@@ -14,7 +14,7 @@ import { GradientButton, OutlineButton } from "@/src/components/shared/ui";
 import { useToast } from "@/src/components/shared/Toast";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
-import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
+import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { genId } from "@/src/utils/helpers";
 import {
   CATEGORY_META,
@@ -210,7 +210,7 @@ const useStyles = makeStyles((colors) => ({
   typeLabel: { color: colors.onSurfaceTertiary, fontFamily: fonts.semibold, fontSize: 13 },
   typeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   typeChip: {
-    ...glass,
+    ...glassStyle(colors),
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -237,7 +237,7 @@ const useStyles = makeStyles((colors) => ({
   },
   addFieldText: { color: colors.brandPrimary, fontFamily: fonts.semibold, fontSize: 14 },
   footer: {
-    ...glass,
+    ...glassStyle(colors),
     borderWidth: 0,
     borderTopWidth: 1,
     paddingHorizontal: 16,

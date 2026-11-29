@@ -55,6 +55,7 @@ const light = {
   glassBorder: "rgba(255,255,255,0.85)",
   glassStrong: "rgba(255,255,255,0.85)",
   glassShadow: "0 8px 24px rgba(37,99,235,0.08)",
+  glassShadowColor: "#1E3A8A",
   softButton: "rgba(219,234,254,0.7)",
   outlineButton: "rgba(255,255,255,0.55)",
   dashedFill: "rgba(255,255,255,0.4)",
@@ -113,6 +114,7 @@ const dark: ThemeColors = {
   glassBorder: "rgba(148,163,184,0.18)",
   glassStrong: "rgba(30,41,59,0.9)",
   glassShadow: "0 8px 24px rgba(0,0,0,0.35)",
+  glassShadowColor: "#000000",
   softButton: "rgba(59,130,246,0.18)",
   outlineButton: "rgba(15,23,42,0.4)",
   dashedFill: "rgba(15,23,42,0.35)",
@@ -184,25 +186,14 @@ export function makeStyles<T extends NamedStyles>(factory: (colors: ThemeColors)
   };
 }
 
-// Frosted-glass card: translucent surface, hairline border, soft shadow, and a real backdrop blur on web.
-// Getters read the active theme at the moment the style is built, so `...glass` inside makeStyles
-// (which rebuilds when the theme changes) always gets the right colours.
-const active = () => themes[resolveScheme()];
-export const glass: ViewStyle = {
-  get backgroundColor() {
-    return active().glassBg;
-  },
-  borderWidth: 1,
-  get borderColor() {
-    return active().glassBorder;
-  },
-};
-if (Platform.OS === "web") {
-  Object.assign(glass, { backdropFilter: "blur(18px) saturate(160%)" });
-  Object.defineProperty(glass, "boxShadow", { enumerable: true, get: () => active().glassShadow });
-} else {
-  Object.assign(glass, { shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 16, elevation: 2 });
-  Object.defineProperty(glass, "shadowColor", { enumerable: true, get: () => (resolveScheme() === "dark" ? "#000000" : "#1E3A8A") });
+// Frosted-glass card for the given theme colours: translucent surface, hairline border, soft shadow,
+// and a real backdrop blur on web. Returns a fresh plain object each call — React Native freezes style
+// objects in development, so a shared object with getters crashes ("property is not configurable").
+export function glassStyle(colors: ThemeColors): ViewStyle {
+  const base: ViewStyle = { backgroundColor: colors.glassBg, borderWidth: 1, borderColor: colors.glassBorder };
+  return Platform.OS === "web"
+    ? ({ ...base, backdropFilter: "blur(18px) saturate(160%)", boxShadow: colors.glassShadow } as ViewStyle)
+    : { ...base, shadowColor: colors.glassShadowColor, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 16, elevation: 2 };
 }
 
 // Primary blue gradient used by hero banners, primary buttons and the FAB.

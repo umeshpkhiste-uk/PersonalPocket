@@ -5,8 +5,8 @@ import { Platform, Pressable, Text, TextInput, View } from "react-native";
 import { FrameModal } from "@/src/components/shared/FrameModal";
 
 import { fonts } from "@/src/typography";
-import { glass, makeStyles, useTheme } from "@/src/theme";
-import { formatDate } from "@/src/utils/format";
+import { glassStyle, makeStyles, useTheme } from "@/src/theme";
+import { formatDate, parseDate, toDateKey } from "@/src/utils/format";
 import { FieldDef } from "@/src/vault/schema";
 
 interface FieldProps {
@@ -99,12 +99,12 @@ export function Field({ field, value, onChange, error }: FieldProps) {
         </Pressable>
         {dateOpen ? (
           <DateTimePicker
-            value={value ? new Date(value) : new Date()}
+            value={parseDate(value) ?? new Date()} // an unparseable stored date would crash the native picker
             mode="date"
             display={Platform.OS === "ios" ? "inline" : "default"}
             onChange={(_, selected) => {
               setDateOpen(false);
-              if (selected) onChange(selected.toISOString());
+              if (selected) onChange(toDateKey(selected)); // same "YYYY-MM-DD" format the web field uses
             }}
           />
         ) : null}
@@ -144,7 +144,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
 
 const useStyles = makeStyles((colors) => ({
   // Each field is its own glass card: label on top, borderless input below.
-  wrap: { ...glass, borderRadius: 18, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, gap: 2 },
+  wrap: { ...glassStyle(colors), borderRadius: 18, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, gap: 2 },
   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   label: { color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 14 },
   optional: { color: colors.muted, fontFamily: fonts.regular, fontSize: 11 },

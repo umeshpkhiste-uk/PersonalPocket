@@ -11,7 +11,7 @@ import { RecordCard } from "@/src/components/records/RecordCard";
 import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { SearchBar } from "@/src/components/shared/SearchBar";
 import { fonts } from "@/src/typography";
-import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
+import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { goBack, usesNativeTabs } from "@/src/navigation";
 import {
   CATEGORY_META,
@@ -156,7 +156,7 @@ const useStyles = makeStyles((colors) => ({
   title: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 30 },
   titleWithBack: { flex: 1, fontSize: 22 },
   lockBtn: {
-    ...glass,
+    ...glassStyle(colors),
     width: 40,
     height: 40,
     borderRadius: 20,

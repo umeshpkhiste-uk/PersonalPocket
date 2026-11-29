@@ -9,7 +9,7 @@ import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { SearchBar } from "@/src/components/shared/SearchBar";
 import { IconTile } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
-import { brandGradient, glass, makeStyles, useTheme } from "@/src/theme";
+import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { usesNativeTabs } from "@/src/navigation";
 import { ALL_CATEGORIES, CATEGORY_META } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
@@ -99,7 +99,7 @@ const useStyles = makeStyles((colors) => ({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerSide: { width: 40 },
   title: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 22 },
-  roundBtn: { ...glass, width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  roundBtn: { ...glassStyle(colors), width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   banner: {
     flexDirection: "row",
     alignItems: "center",
@@ -121,7 +121,7 @@ const useStyles = makeStyles((colors) => ({
   bannerText: { flex: 1, color: "#FFFFFF", fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   tile: {
-    ...glass,
+    ...glassStyle(colors),
     flexBasis: "46%",
     flexGrow: 1,
     borderRadius: 22,
@@ -132,6 +132,6 @@ const useStyles = makeStyles((colors) => ({
   },
   tileTitle: { color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 15, textAlign: "center" },
   tileCount: { color: colors.muted, fontFamily: fonts.semibold, fontSize: 14 },
-  info: { ...glass, flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 22, padding: 18 },
+  info: { ...glassStyle(colors), flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 22, padding: 18 },
   infoText: { flex: 1, color: colors.onSurfaceTertiary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 20 },
 }));

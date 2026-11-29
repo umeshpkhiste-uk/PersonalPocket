@@ -2,7 +2,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Pressable, Text, View } from "react-native";
 
 import { fonts } from "@/src/typography";
-import { glass, makeStyles, useTheme } from "@/src/theme";
+import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { formatCurrency, initials } from "@/src/utils/format";
 import { CATEGORY_META, Category, getSummary, VaultRecord } from "@/src/vault/schema";
 
@@ -60,7 +60,7 @@ export function RecordCard({ category, record, icon, onPress }: RecordCardProps)
 
 const useStyles = makeStyles((colors) => ({
   card: {
-    ...glass,
+    ...glassStyle(colors),
     flexDirection: "row",
     alignItems: "center",
     gap: 12,

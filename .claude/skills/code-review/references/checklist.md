@@ -9,7 +9,7 @@
 **Navigation & UI**
 - Back buttons use `goBack(fallback)` from `src/navigation.ts`, not `router.back()`.
 - Pop-ups use `FrameModal` (`components/shared`), not RN `Modal`.
-- Colours from `src/theme.ts` tokens / `glass`; no new raw hex except category tints.
+- Colours from `src/theme.ts` tokens / `glassStyle(colors)`; no new raw hex except category tints.
 - Text fits at 320px; touch targets ≥ 44px; icon-only buttons have `accessibilityLabel`.
 
 **Code**

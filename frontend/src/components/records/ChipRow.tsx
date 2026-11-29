@@ -3,7 +3,7 @@ import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
 
 import { fonts } from "@/src/typography";
-import { glass, makeStyles } from "@/src/theme";
+import { glassStyle, makeStyles } from "@/src/theme";
 
 export interface ChipItem {
   value: string;
@@ -51,7 +51,7 @@ const useStyles = makeStyles((colors) => ({
   row: { height: 56, justifyContent: "center" },
   content: { gap: 8, paddingHorizontal: 16, alignItems: "center" },
   chip: {
-    ...glass,
+    ...glassStyle(colors),
     flexShrink: 0,
     height: 36,
     paddingHorizontal: 16,

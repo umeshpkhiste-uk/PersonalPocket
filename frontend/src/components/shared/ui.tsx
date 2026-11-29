@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Image, Pressable, StyleProp, Text, View, ViewStyle } from "react-native";
 
 import { fonts } from "@/src/typography";
-import { brandGradient, glass, useTheme } from "@/src/theme";
+import { brandGradient, glassStyle, useTheme } from "@/src/theme";
 
 // The PersonalPocket app icon. The PNG has square black corners, so it's clipped to its own rounded shape.
 export function AppLogo({ size = 72 }: { size?: number }) {
@@ -77,7 +77,7 @@ export function SoftButton({ label, icon, onPress, testID, style, tint }: Button
     <Pressable
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [btnBase, glass, { backgroundColor: colors.softButton, opacity: pressed ? 0.8 : 1 }, style]}
+      style={({ pressed }) => [btnBase, glassStyle(colors), { backgroundColor: colors.softButton, opacity: pressed ? 0.8 : 1 }, style]}
     >
       {icon ? <Ionicons name={icon as any} size={19} color={c} /> : null}
       <Text style={{ color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 16 }}>{label}</Text>
@@ -127,7 +127,7 @@ export function GlassRow({
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [
-        glass,
+        glassStyle(colors),
         { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 18, opacity: pressed ? 0.8 : 1 },
       ]}
     >

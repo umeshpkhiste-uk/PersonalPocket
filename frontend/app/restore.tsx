@@ -9,7 +9,7 @@ import { useToast } from "@/src/components/shared/Toast";
 import { GradientButton, IconTile, OutlineButton, SoftButton } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
-import { glass, makeStyles, useTheme } from "@/src/theme";
+import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { isValidPin, sanitizePin } from "@/src/utils/validators";
 import { useVault } from "@/src/vault/VaultContext";
 
@@ -149,7 +149,7 @@ const useStyles = makeStyles((colors) => ({
   content: { paddingHorizontal: 18, gap: 14 },
   intro: { alignItems: "center", gap: 12, paddingVertical: 6 },
   introText: { color: colors.onSurfaceTertiary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, textAlign: "center" },
-  card: { ...glass, borderRadius: 18, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6, gap: 4 },
+  card: { ...glassStyle(colors), borderRadius: 18, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6, gap: 4 },
   label: { color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 14 },
   textArea: {
     minHeight: 110,

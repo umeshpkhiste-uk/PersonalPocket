@@ -33,13 +33,15 @@ At the repo root: `npm run dev | typecheck | lint | test | test:backend | build:
 ## Rules
 - Vault data never leaves the device: no analytics, no network calls with record data, no remote favicon/logo lookups.
 - Never weaken crypto in `src/services/crypto.ts` or `src/vault/` (salted key derivation, `pp_verifier` check, rollback on failed re-encrypt).
-- Use theme tokens and `glass` from `src/theme.ts`; no raw colours in screens except category tints.
+- Use theme tokens and `glassStyle(colors)` from `src/theme.ts`; no raw colours in screens except category tints.
 - Pop-ups use `FrameModal` (`components/shared`), never RN `Modal` (it must stay inside the desktop phone frame).
 - Back buttons use `goBack(fallback)`, never `router.back()` (breaks after a web refresh).
 - Text must fit at 320px width; check 320 / 375 / 412px before shipping UI changes.
 - New components go in `components/auth|dashboard|records|shared`; imports use the `@/src/...` alias.
 - Vault logic goes in `services/` (RN-free, tested); `VaultContext` only wires state and storage to it.
 - Log only through `src/utils/logger.ts`; validate input with `src/utils/validators.ts`.
+- Never pass a shared or getter-based object as a style: React Native deep-freezes styles in dev and throws "property is not configurable" on phones (web never shows it). Build styles in `makeStyles` or return fresh objects.
+- Code that needs `crypto.getRandomValues` relies on `src/services/crypto-polyfill.ts` (phones have no Web Crypto); keep it imported before crypto-js.
 - Colours come from theme tokens (light + dark in `src/theme.ts`); never hardcode a surface/text colour, or dark mode breaks.
 
 ## Shipping

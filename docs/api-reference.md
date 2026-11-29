@@ -68,7 +68,7 @@ The app has no HTTP API. These are the modules screens call.
 ## Components
 - `components/dashboard` — `StatsGrid({stats})`, `RecentItems({items})`
 - `components/shared/OptionSheet` — single-choice bottom sheet (theme, session timeout)
-- `src/theme.ts` — `useTheme()`, `useThemePreference()`, `setThemePreference()`, `glass`, light + dark `themes`
+- `src/theme.ts` — `useTheme()`, `useThemePreference()`, `setThemePreference()`, `glassStyle(colors)`, light + dark `themes`
 - `components/shared/ui.tsx — `AppLogo`, `IconTile`, `GradientButton`, `SoftButton`, `OutlineButton`, `GlassRow`
 
 ## Backend (unused stub)

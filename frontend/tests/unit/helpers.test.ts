@@ -20,3 +20,10 @@ test("favoriteRecords keeps only favourites", () => {
   const data = { ...emptyData(), notes: [rec("a", "2026-01-01", true), rec("b", "2026-01-01")] };
   assert.deepEqual(favoriteRecords(data).map((i) => i.record.id), ["a"]);
 });
+
+import { getSummary } from "@/src/vault/schema";
+
+test("list summaries read grouped amounts (1,50,000 is not ₹1)", () => {
+  const rec = { id: "b", createdAt: "x", updatedAt: "x", subtype: "account", bankName: "Demo Bank", balance: "1,50,000" };
+  assert.equal(getSummary("banking", rec as any).amount, 150000);
+});
