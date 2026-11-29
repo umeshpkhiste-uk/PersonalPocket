@@ -41,16 +41,16 @@ export function DetailRow({ label, value, secret, multiline }: DetailRowProps) {
         <Text style={[styles.value, secret && !revealed && styles.secretValue, multiline && styles.multiline]} numberOfLines={multiline ? undefined : 2}>
           {display}
         </Text>
-        {secret ? (
-          <View style={styles.actions}>
-            <Pressable onPress={toggle} hitSlop={8} style={styles.actionBtn} testID={`reveal-${label}`}>
+        <View style={styles.actions}>
+          {secret ? (
+            <Pressable onPress={toggle} hitSlop={8} style={styles.actionBtn} testID={`reveal-${label}`} accessibilityRole="button" accessibilityLabel={`${revealed ? "Hide" : "Show"} ${label}`}>
               <Ionicons name={revealed ? "eye-off-outline" : "eye-outline"} size={20} color={colors.brandSecondary} />
             </Pressable>
-            <Pressable onPress={copy} hitSlop={8} style={styles.actionBtn} testID={`copy-${label}`}>
-              <Ionicons name="copy-outline" size={19} color={colors.brandSecondary} />
-            </Pressable>
-          </View>
-        ) : null}
+          ) : null}
+          <Pressable onPress={copy} hitSlop={8} style={styles.actionBtn} testID={`copy-${label}`} accessibilityRole="button" accessibilityLabel={`Copy ${label}`}>
+            <Ionicons name="copy-outline" size={19} color={colors.brandSecondary} />
+          </Pressable>
+        </View>
       </View>
     </View>
   );

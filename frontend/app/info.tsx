@@ -85,7 +85,7 @@ const PAGES: Record<Page, { title: string; sections: Section[] }> = {
         icon: "star-outline",
         tint: "#F59E0B",
         title: "Favorites",
-        body: "Open any item and tap “Add to Favorites”. Favorites appear in the Favorites tab and are starred in lists.",
+        body: "Open any item and tap the star at the top (next to edit and delete). Favorites appear in the Favorites tab and are starred in lists.",
       },
       {
         icon: "key-outline",

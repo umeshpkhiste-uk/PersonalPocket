@@ -1,16 +1,14 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import * as Clipboard from "expo-clipboard";
-import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ConfirmSheet } from "@/src/components/shared/ConfirmSheet";
 import { DetailRow } from "@/src/components/records/DetailRow";
 import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { useToast } from "@/src/components/shared/Toast";
-import { GradientButton, IconTile, OutlineButton, SoftButton } from "@/src/components/shared/ui";
+import { IconTile, OutlineButton } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { glassStyle, makeStyles, useTheme } from "@/src/theme";
@@ -54,9 +52,6 @@ export default function Detail() {
   const longFields = allFields.filter((f) => f.type === "multiline");
   const custom = (record.customFields as CustomField[] | undefined) ?? [];
 
-  // Quick actions: the first plain-text field after the title (e.g. username) and the first secret (e.g. password).
-  const copyField = mainFields.slice(1).find((f) => f.type === "text");
-  const secretField = mainFields.find((f) => f.type === "secret");
   const website = [...mainFields.filter((f) => f.type === "text").map((f) => String(record[f.key])), ...custom.map((f) => f.value)]
     .map((v) => v.trim())
     .find(isWebsite);
@@ -65,12 +60,6 @@ export default function Detail() {
     if (type === "date") return formatDate(value);
     if (type === "number" && CURRENCY_KEYS.has(key)) return formatCurrency(value);
     return String(value);
-  };
-
-  const copy = async (label: string, value: string) => {
-    await Clipboard.setStringAsync(value);
-    if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    toast.show(`${label} copied`, "success");
   };
 
   const toggleFavorite = async () => {
@@ -93,6 +82,17 @@ export default function Detail() {
           <Ionicons name="arrow-back" size={24} color={colors.onSurface} />
         </Pressable>
         <View style={styles.headerActions}>
+          <Pressable
+            onPress={toggleFavorite}
+            style={styles.iconBtn}
+            hitSlop={8}
+            testID="detail-favorite"
+            accessibilityRole="button"
+            accessibilityLabel={record.favorite ? "Remove from favorites" : "Add to favorites"}
+            accessibilityState={{ selected: !!record.favorite }}
+          >
+            <Ionicons name={record.favorite ? "star" : "star-outline"} size={22} color={record.favorite ? "#F59E0B" : colors.onSurface} />
+          </Pressable>
           <Pressable
             onPress={() => router.push({ pathname: "/form", params: { category, id, subtype: record.subtype ?? "" } })}
             style={styles.iconBtn}
@@ -142,32 +142,16 @@ export default function Detail() {
           </View>
         ) : null}
 
-        <View style={styles.actions}>
-          {copyField ? (
-            <GradientButton
-              label={`Copy ${copyField.label.replace(/^Email or /, "")}`}
-              icon="copy-outline"
-              onPress={() => copy(copyField.label, String(record[copyField.key]))}
-              testID="detail-copy-primary"
-            />
-          ) : null}
-          {secretField ? (
-            <SoftButton
-              label={`Copy ${secretField.label}`}
-              icon="copy-outline"
-              onPress={() => copy(secretField.label, String(record[secretField.key]))}
-              testID="detail-copy-secret"
-            />
-          ) : null}
-          {website ? (
+        {website ? (
+          <View style={styles.actions}>
             <OutlineButton
               label="Open Website"
               icon="open-outline"
               onPress={() => Linking.openURL(toWebUrl(website))}
               testID="detail-open-website"
             />
-          ) : null}
-        </View>
+          </View>
+        ) : null}
 
         <View style={styles.card}>
           {longFields.map((f) => (
@@ -187,14 +171,6 @@ export default function Detail() {
             </View>
           </View>
         </View>
-
-        <SoftButton
-          label={record.favorite ? "Remove from Favorites" : "Add to Favorites"}
-          icon={record.favorite ? "star" : "star-outline"}
-          tint="#F59E0B"
-          onPress={toggleFavorite}
-          testID="detail-favorite"
-        />
 
         <Text style={styles.footer}>Stored encrypted on this device · Updated {formatDate(record.updatedAt)}</Text>
       </ScrollView>

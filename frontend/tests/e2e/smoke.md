@@ -5,7 +5,7 @@ Always use a fresh, isolated browser context — never your real vault.
 
 1. Setup: create PIN `123456`, confirm it → Home shows the logo, stats and an empty Recent Items.
 2. Add: tap + → Credentials → fill site, username, password → Save → item appears in Recent Items.
-3. Detail: open it → Copy Username / Copy Password show a toast; Add to Favorites → star shows, Favorites tab lists it.
+3. Detail: header shows star, edit, delete (in that order); every field has a copy icon (toast on tap); tap the star → it fills, Favorites tab lists it.
 4. Edit: change the username → Update → Detail shows the new value and is still a favorite.
 5. Lock: lock button → PIN screen; wrong PIN shows an error; `123456` unlocks.
 6. Change PIN: Settings → Change Master PIN → `123456` → `246810` ×2 → lock → only `246810` unlocks.
