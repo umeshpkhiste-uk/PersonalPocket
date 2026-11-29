@@ -1,7 +1,7 @@
 {
   "name": "personalpocket",
   "private": true,
-  "description": "PersonalPocket \u2014 offline, PIN-encrypted personal vault. Root scripts delegate to frontend/ (the Expo app) and backend/.",
+  "description": "PersonalPocket — offline, PIN-encrypted personal vault. Root scripts delegate to frontend/ (the Expo app) and backend/.",
   "scripts": {
     "start": "cd frontend && npx expo start",
     "setup": "sh scripts/setup.sh",
@@ -14,7 +14,9 @@
     "seed": "sh scripts/seed-db.sh",
     "deploy": "sh scripts/deploy.sh",
     "docker:build": "docker build -t personalpocket-web .",
-    "docker:run": "docker run --rm -p 8080:80 personalpocket-web"
+    "docker:run": "docker run --rm -p 8080:80 personalpocket-web",
+    "legal": "node scripts/build-legal.mjs",
+    "check": "npm run typecheck && npm run lint && npm test"
   },
   "engines": {
     "node": ">=22"

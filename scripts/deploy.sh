@@ -7,6 +7,7 @@ msg=${1:?usage: scripts/deploy.sh "commit message"}
 errors=$(cd frontend && npx tsc --noEmit | grep -c "error TS" || true)
 [ "$errors" -eq 0 ] || { echo "Type check: $errors errors. Fix them first."; exit 1; }
 (cd frontend && npm test)
+node scripts/build-legal.mjs >/dev/null  # keep hosted legal pages in sync with docs/legal
 git add -A
 git diff --cached --quiet && { echo "Nothing to commit"; exit 0; }
 git commit -m "$msg"

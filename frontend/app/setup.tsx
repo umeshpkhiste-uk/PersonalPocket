@@ -1,10 +1,12 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
+import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PinPad, usePinPadFit } from "@/src/components/auth/PinPad";
+import { PRIVACY_URL, TERMS_URL } from "@/src/constants";
 import { AppLogo } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { makeStyles, useTheme } from "@/src/theme";
@@ -73,6 +75,17 @@ export default function Setup() {
               : "Re-enter your PIN to confirm."}
           </Text>
           {error ? <Text style={styles.error}>{error}</Text> : null}
+          <Text style={styles.legal} testID="setup-legal">
+            By creating a PIN you agree to the{" "}
+            <Text style={styles.legalLink} onPress={() => WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {})} accessibilityRole="link">
+              Terms
+            </Text>{" "}
+            and{" "}
+            <Text style={styles.legalLink} onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {})} accessibilityRole="link">
+              Privacy Policy
+            </Text>
+            .
+          </Text>
         </View>
 
         <View style={[styles.bottom, { paddingBottom: insets.bottom + 24 }]}>
@@ -108,5 +121,7 @@ const useStyles = makeStyles((colors) => ({
   error: { color: "#FFD4D4", fontFamily: fonts.medium, fontSize: 13, marginTop: 10 },
   bottom: { alignItems: "center" },
   busy: { alignItems: "center", gap: 12, height: 300, justifyContent: "center" },
+  legal: { color: "rgba(255,255,255,0.75)", fontFamily: fonts.regular, fontSize: 12, textAlign: "center", lineHeight: 18, marginTop: 6 },
+  legalLink: { color: colors.onBrandPrimary, fontFamily: fonts.semibold, textDecorationLine: "underline" },
   busyText: { color: colors.onBrandPrimary, fontFamily: fonts.medium, fontSize: 15 },
 }));

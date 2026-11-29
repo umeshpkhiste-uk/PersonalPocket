@@ -15,7 +15,9 @@ Expo SDK 58 + React Native 0.88 + expo-router, shipped to the web on Vercel and 
   - `src/tests/` — Node test tooling (`register.mjs` alias loader, `shims/` for native modules)
   - `tests/unit/`, `tests/integration/` — app tests (`npm test`); `tests/e2e/smoke.md` — browser checklist
 - `backend/` — unused FastAPI stub (the app has no server); its tests are in root `tests/` (pytest)
-- `docs/` — architecture.md, api-reference.md, onboarding.md, DEPLOY_VERCEL.md, design_guidelines.json
+- `docs/` — architecture.md, api-reference.md, onboarding.md, DEPLOY_VERCEL.md, design_guidelines.json; `legal/` = PRIVACY_POLICY.md + TERMS_AND_CONDITIONS.md (source of `frontend/public/privacy.html` / `terms.html`, rebuilt by `scripts/build-legal.mjs`; never hand-edit the HTML)
+- `frontend/public/` — static files served on the web (legal pages, robots.txt, .well-known/security.txt)
+- `.github/` — CI (typecheck, tests, web export, backend pytest), Dependabot, templates
 - `scripts/` — setup.sh, deploy.sh, seed-db.sh (writes an encrypted demo backup to restore)
 - `docker/` + `Dockerfile` — self-hosted static build (nginx)
 - `.claude/` — commands (review, deploy, test-all, bootstrap), skills, agents, hooks, plugins/ (vault-guard)
@@ -42,6 +44,7 @@ At the repo root: `npm run dev | typecheck | lint | test | test:backend | build:
 - Log only through `src/utils/logger.ts`; validate input with `src/utils/validators.ts`.
 - Never pass a shared or getter-based object as a style: React Native deep-freezes styles in dev and throws "property is not configurable" on phones (web never shows it). Build styles in `makeStyles` or return fresh objects.
 - Code that needs `crypto.getRandomValues` relies on `src/services/crypto-polyfill.ts` (phones have no Web Crypto); keep it imported before crypto-js.
+- If data handling changes (new storage, permission, network use), update `docs/legal/PRIVACY_POLICY.md` and `store/data-safety.md` in the same change.
 - Colours come from theme tokens (light + dark in `src/theme.ts`); never hardcode a surface/text colour, or dark mode breaks.
 
 ## Shipping

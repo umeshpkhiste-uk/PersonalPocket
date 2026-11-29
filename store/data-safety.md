@@ -42,5 +42,5 @@ Not required unless you want to pursue it; skip.
 ## Reminder
 If this changes in the future — e.g., you add cloud sync, crash reporting, or
 analytics — you must update both the Data Safety form in Play Console *and*
-`store/privacy-policy.html` before releasing that update. Misrepresenting data
+`docs/legal/PRIVACY_POLICY.md` before releasing that update. Misrepresenting data
 collection is a common cause of Play Store suspensions.

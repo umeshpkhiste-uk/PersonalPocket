@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · PersonalPocket</title>
+<meta name="description" content="Privacy Policy for PersonalPocket, the offline, PIN-encrypted personal vault.">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root { --bg: #F6F8FC; --fg: #0F172A; --muted: #475569; --accent: #2563EB; --card: #FFFFFF; --line: rgba(15,23,42,0.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0B1220; --fg: #E2E8F0; --muted: #94A3B8; --accent: #60A5FA; --card: #111A2E; --line: rgba(255,255,255,0.08); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 80px; }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px clamp(16px, 4vw, 40px); }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 1.15rem; margin: 2em 0 0.4em; }
+  p, li { color: var(--muted); } strong { color: var(--fg); }
+  a { color: var(--accent); overflow-wrap: anywhere; }
+  ul { padding-left: 1.3em; }
+  nav { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin-top: 24px; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main>
+<article>
+<h1>Privacy Policy</h1>
+<p><strong>PersonalPocket</strong> · Effective date: 29 November 2026</p>
+<p>PersonalPocket ("the app", "we", "us") is a personal vault developed by Umesh Khiste. It stores your credentials, banking, investment and loan records, notes, keys, IDs and licences. This policy explains what happens to that information. In short: <strong>it stays on your device, encrypted, and we never receive it.</strong></p>
+<h2>1. Summary</h2>
+<ul>
+<li>We have <strong>no servers, accounts or cloud sync</strong> for your vault. We cannot see, recover, sell or share your records.</li>
+<li>Everything you save is <strong>encrypted on your device</strong> with a key derived from your PIN.</li>
+<li>The app contains <strong>no analytics, advertising, tracking or crash-reporting</strong> code.</li>
+<li>Your records leave the device only when <strong>you</strong> export a backup and choose where to send it.</li>
+</ul>
+<h2>2. Information you store in the app</h2>
+<p>You choose what to enter. This can include usernames and passwords, account and card numbers, investment and loan details, identity document numbers, software licence keys, notes, and any categories or custom fields you create. The app also saves your settings: session timeout, theme, screenshot protection and fingerprint unlock.</p>
+<p>We do not collect any of this. It is stored only on your device, as described below.</p>
+<h2>3. How your information is stored and protected</h2>
+<ul>
+<li><strong>Your PIN is never stored.</strong> It is stretched with PBKDF2 (SHA-256) into a 256-bit key, which encrypts your vault with AES. The app keeps only a random salt and a one-way check value, so it can tell whether a PIN is correct.</li>
+<li><strong>On Android and iOS</strong>, the encrypted vault sits in the app's private storage. The salt, the check value and (if you turn it on) the fingerprint unlock key are kept in the system's secure storage (Android Keystore / iOS Keychain).</li>
+<li><strong>On the web version</strong>, the encrypted vault is kept in your browser's storage on that computer. While the vault is unlocked, a temporary session key is kept in the browser tab's session storage. This means a page refresh doesn't lock you out before your session timeout. The key is cleared when you lock the vault or close the tab, or when the timeout passes.</li>
+<li>The vault locks automatically after the session timeout you choose in Settings.</li>
+</ul>
+<h2>4. Fingerprint and Face ID</h2>
+<p>If you enable fingerprint unlock, your device's operating system checks your fingerprint or face. The app only receives a "success" or "failure" result. <strong>Your biometric data never reaches the app</strong> and is never stored or sent by it.</p>
+<h2>5. Backups</h2>
+<p>Backups are created only when you tap <strong>Backup Vault</strong>. Each backup file is encrypted with the PIN you had at that time. You choose where to save or send the file, for example your own cloud drive, email or computer. That destination's own privacy terms then apply. Anyone who has both the file and that PIN can open it, so keep both private.</p>
+<h2>6. Network use</h2>
+<p>The app never sends your vault records over the internet. On Android and iOS it works fully offline. The web version is downloaded from our hosting provider, Vercel. Like any website host, Vercel may briefly log standard technical request data, such as IP address, browser type and time of request, to deliver and secure the site. These logs never include your vault contents, which exist only in your browser.</p>
+<h2>7. Permissions</h2>
+<ul>
+<li><strong>Biometrics (fingerprint / Face ID):</strong> only to unlock the vault, if you turn it on.</li>
+<li><strong>Screen capture protection:</strong> when "Hide in Screenshots" is on, the app blocks screenshots and recent-apps previews while your vault is unlocked.</li>
+<li><strong>Sharing:</strong> only when you export a backup.</li>
+</ul>
+<p>The app does not request access to your location, contacts, camera, microphone, photos or SMS.</p>
+<h2>8. Sharing and selling</h2>
+<p>We do not sell, rent, trade or share personal information with anyone, because we never receive it.</p>
+<h2>9. Data retention and deletion</h2>
+<p>Your data stays on your device until you delete it. You can delete:</p>
+<ul>
+<li>a single item, from that item's page;</li>
+<li>a whole category, with the bin icon on its card;</li>
+<li><strong>everything</strong>, with Settings → Delete All Data;</li>
+<li>everything on a phone, by uninstalling the app;</li>
+<li>everything on the web, by clearing this site's browser data.</li>
+</ul>
+<p>Deleted data cannot be recovered unless you kept a backup.</p>
+<h2>10. Your rights</h2>
+<p>Data-protection laws give you rights over your personal data. These include India's Digital Personal Data Protection Act 2023, the EU/UK GDPR and the California CCPA/CPRA. They cover the right to access, correct, delete and port it. Because your data is held only by you, on your device, you can do all of this directly in the app: view and edit items, delete them, and export a backup. We hold no copy to give you or to erase.</p>
+<h2>11. Children</h2>
+<p>PersonalPocket is not directed at children under 13, or the minimum age in your country. We do not knowingly collect information from anyone, including children.</p>
+<h2>12. Security</h2>
+<p>We use established encryption, but no method is perfect. Your vault is only as safe as your PIN and your device. Choose a PIN that others can't guess, keep your device's operating system up to date, and don't share backup files.</p>
+<h2>13. Changes to this policy</h2>
+<p>If we change this policy, we will update the effective date above and publish the new version at the same address. If the changes are significant, we will also mention them in the app's release notes.</p>
+<h2>14. Contact</h2>
+<p>Questions about this policy: <strong>umeshpkhiste@gmail.com</strong></p>
+</article>
+<nav><a href="/">Open PersonalPocket</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a></nav>
+</main>
+</body>
+</html>

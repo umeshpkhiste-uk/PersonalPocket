@@ -1,16 +1,18 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import Constants from "expo-constants";
 import { useLocalSearchParams } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
-import { AppLogo, IconTile } from "@/src/components/shared/ui";
+import { AppLogo, IconTile, OutlineButton } from "@/src/components/shared/ui";
+import { PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from "@/src/constants";
 import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 
-type Page = "about" | "privacy" | "help";
+type Page = "about" | "privacy" | "terms" | "help";
 
 interface Section {
   icon: string;
@@ -19,7 +21,7 @@ interface Section {
   body: string;
 }
 
-const PAGES: Record<Page, { title: string; sections: Section[] }> = {
+const PAGES: Record<Page, { title: string; sections: Section[]; full?: { label: string; url: string } }> = {
   about: {
     title: "About App",
     sections: [
@@ -68,9 +70,46 @@ const PAGES: Record<Page, { title: string; sections: Section[] }> = {
         icon: "trash-outline",
         tint: "#DC2626",
         title: "Deleting your data",
-        body: "Settings → Delete All Data permanently erases every record and your PIN from this device.",
+        body: "Delete one item from its page, a whole category with the bin on its card, or everything with Settings → Delete All Data. Deleted data can't be recovered without a backup.",
+      },
+      {
+        icon: "finger-print",
+        tint: "#7C3AED",
+        title: "Fingerprint stays on your device",
+        body: "Your phone checks your fingerprint or face; the app only learns whether it matched. Biometric data never reaches the app.",
       },
     ],
+    full: { label: "Read the full Privacy Policy", url: PRIVACY_URL },
+  },
+  terms: {
+    title: "Terms & Conditions",
+    sections: [
+      {
+        icon: "person-outline",
+        tint: "#2563EB",
+        title: "Personal use",
+        body: "PersonalPocket is licensed to you for personal, non-commercial use. It stores records; it doesn't move money or give financial advice.",
+      },
+      {
+        icon: "key-outline",
+        tint: "#DC2626",
+        title: "Your PIN can't be recovered",
+        body: "Your PIN is the encryption key and we never have a copy. If you forget it, the vault can't be opened — keep a backup and remember its PIN.",
+      },
+      {
+        icon: "cloud-upload-outline",
+        tint: "#0891B2",
+        title: "Backups are your responsibility",
+        body: "Your data lives only on your device. If the device is lost or reset without a backup, the data is gone.",
+      },
+      {
+        icon: "alert-circle-outline",
+        tint: "#F59E0B",
+        title: "Provided as is",
+        body: "The app is provided without warranties, and our liability is limited as far as the law allows. Indian law governs these terms.",
+      },
+    ],
+    full: { label: "Read the full Terms & Conditions", url: TERMS_URL },
   },
   help: {
     title: "Help & Support",
@@ -104,6 +143,12 @@ const PAGES: Record<Page, { title: string; sections: Section[] }> = {
         tint: "#0891B2",
         title: "Moving to a new device",
         body: "Export an encrypted backup in Settings, then on the new device use Restore Backup with that file and the PIN you had when exporting.",
+      },
+      {
+        icon: "mail-outline",
+        tint: "#16A34A",
+        title: "Contact support",
+        body: `Questions or problems? Email ${SUPPORT_EMAIL}. Never send your PIN or backup files.`,
       },
     ],
   },
@@ -142,6 +187,14 @@ export default function Info() {
             </View>
           </View>
         ))}
+        {content.full ? (
+          <OutlineButton
+            label={content.full.label}
+            icon="open-outline"
+            onPress={() => WebBrowser.openBrowserAsync(content.full!.url).catch(() => {})}
+            testID="info-full-link"
+          />
+        ) : null}
       </ScrollView>
     </View>
   );

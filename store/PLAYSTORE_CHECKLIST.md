@@ -11,7 +11,8 @@ Everything generated for you lives in `store/` and `frontend/eas.json` /
 | `frontend/app.json` | Updated with final package ID `com.umeshkhiste.personalpocket` and `versionCode: 1` |
 | `store/playstore-assets/hi-res-icon-512.png` | 512×512 store icon, alpha channel removed (Play requires no transparency) |
 | `store/playstore-assets/feature-graphic-1024x500.png` | Store listing banner graphic |
-| `store/privacy-policy.html` | Full privacy policy — must be hosted at a public URL |
+| `docs/legal/PRIVACY_POLICY.md` | Privacy policy, hosted at https://personal-pocket-nu.vercel.app/privacy |
+| `docs/legal/TERMS_AND_CONDITIONS.md` | Terms and Conditions, hosted at https://personal-pocket-nu.vercel.app/terms |
 | `store/store-listing.md` | Title, short/full description, category, content rating guidance |
 | `store/data-safety.md` | Exact answers for the Data Safety form |
 
@@ -28,12 +29,11 @@ Design a real icon (teal brand palette — `#0A4250` / `#1B6C7D`, see
 - Then re-run the icon/feature-graphic generation (or regenerate manually)
   so the Play Store assets in `store/playstore-assets/` match the real icon.
 
-### 2. Host the privacy policy
-Play Console requires a **live public URL**, not a file. Options:
-- GitHub Pages (free): push `store/privacy-policy.html` to a repo, enable Pages.
-- Or Vercel (see `DEPLOY_VERCEL.md`) or any other static host/your own domain.
-Once hosted, put the URL into `store/store-listing.md` → Contact details, and
-into Play Console → App content → Privacy policy.
+### 2. Privacy policy URL
+Already hosted with the web app: **https://personal-pocket-nu.vercel.app/privacy**
+(Terms: https://personal-pocket-nu.vercel.app/terms). Edit `docs/legal/*.md`; `scripts/deploy.sh`
+regenerates `frontend/public/privacy.html` / `terms.html`. Put the URL into Play Console →
+App content → Privacy policy.
 
 ### 3. Set up EAS and build the release bundle
 ```bash

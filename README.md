@@ -19,6 +19,7 @@ PersonalPocket/
 │       ├── manifest.json         # local plugin marketplace
 │       └── vault-guard/          # flags edits that break project rules
 ├── .mcp.json                     # project MCP servers (chrome-devtools)
+├── .github/                      # CI workflow, Dependabot, issue + PR templates
 ├── frontend/                     # Expo app (iOS, Android, web)
 │   ├── app/                      # screens (expo-router)
 │   ├── src/
@@ -30,19 +31,22 @@ PersonalPocket/
 │   │   └── tests/                # Node test tooling (alias loader, native shims)
 │   ├── tests/                    # unit/, integration/, e2e/  (npm test)
 │   ├── assets/
+│   ├── public/                   # served as-is on the web: privacy.html, terms.html (generated), robots.txt, .well-known/
 │   ├── package.json
 │   └── tsconfig.json
 ├── backend/                      # unused FastAPI stub
 ├── tests/                        # backend tests: unit/, integration/, e2e/  (pytest)
 ├── docs/                         # architecture, api-reference, onboarding, deploy notes
-├── scripts/                      # setup.sh, deploy.sh, seed-db.sh
+│   └── legal/                    # PRIVACY_POLICY.md, TERMS_AND_CONDITIONS.md (source of the hosted pages)
+├── scripts/                      # setup.sh, deploy.sh, seed-db.sh, build-legal.mjs
 ├── docker/ + Dockerfile          # self-hosted static web build (nginx)
 ├── store/                        # Play Store listing and assets
 ├── package.json                  # root scripts (delegate to frontend/ and backend/)
 ├── tsconfig.json                 # TypeScript for root scripts/
-├── .env.example
+├── .env.example / .editorconfig / .nvmrc
 ├── .gitignore
-├── vercel.json
+├── vercel.json                   # build, /privacy + /terms routes, security headers
+├── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE
 └── README.md
 ```
 
@@ -58,9 +62,15 @@ Or from the repo root: `npm run setup`, then `npm run dev`.
 |---|---|
 | App tests | `npm test` |
 | Backend tests | `npm run test:backend` |
-| Type check / lint | `npm run typecheck` / `npm run lint` |
+| Type check / lint | `npm run typecheck` / `npm run lint` (all three: `npm run check`) |
+| Rebuild legal pages | `npm run legal` (after editing `docs/legal/`) |
 | Demo data | `npm run seed` → restore `demo-backup.json` (PIN 123456) in Settings |
 | Deploy | `npm run deploy -- "message"` |
 | Docker | `npm run docker:build && npm run docker:run` → http://localhost:8080 |
 
 New here? Start with `docs/onboarding.md`.
+
+## Legal
+- Privacy Policy: https://personal-pocket-nu.vercel.app/privacy ([source](docs/legal/PRIVACY_POLICY.md))
+- Terms and Conditions: https://personal-pocket-nu.vercel.app/terms ([source](docs/legal/TERMS_AND_CONDITIONS.md))
+- Security reports: see [SECURITY.md](SECURITY.md). License: proprietary, see [LICENSE](LICENSE).

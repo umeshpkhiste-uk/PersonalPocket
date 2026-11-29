@@ -183,6 +183,8 @@ export default function Settings() {
           <Divider />
           <NavRow icon="shield-checkmark-outline" tint="#7C3AED" label="Privacy Policy" onPress={() => router.push({ pathname: "/info", params: { page: "privacy" } })} testID="row-privacy" />
           <Divider />
+          <NavRow icon="document-text-outline" tint="#0891B2" label="Terms & Conditions" onPress={() => router.push({ pathname: "/info", params: { page: "terms" } })} testID="row-terms" />
+          <Divider />
           <NavRow icon="help-circle-outline" tint="#4F46E5" label="Help & Support" onPress={() => router.push({ pathname: "/info", params: { page: "help" } })} testID="row-help" />
         </View>
 

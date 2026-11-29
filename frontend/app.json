@@ -5,13 +5,16 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "frontend",
-    "userInterfaceStyle": "light",
+    "scheme": "personalpocket",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.umeshkhiste.personalpocket",
       "infoPlist": {
         "NSFaceIDUsageDescription": "Unlock your private vault with Face ID"
+      },
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
@@ -21,7 +24,8 @@
       },
       "package": "com.umeshkhiste.personalpocket",
       "versionCode": 1,
-      "permissions": []
+      "permissions": [],
+      "allowBackup": false
     },
     "web": {
       "bundler": "metro",
@@ -56,6 +60,7 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "description": "Offline, PIN-encrypted personal vault for credentials, banking, investments, loans, notes, keys, IDs and licences."
   }
 }

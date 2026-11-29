@@ -45,7 +45,7 @@ organizer, investment tracker, loan tracker, offline, privacy, encrypted
 
 ## Contact details
 - Email: umeshpkhiste@gmail.com
-- Privacy policy URL: <host store/privacy-policy.html publicly and put the URL here>
+- Privacy policy URL: https://personal-pocket-nu.vercel.app/privacy
 
 ## Content rating questionnaire guidance
 When you fill out Play Console's content rating questionnaire (via IARC):
@@ -65,7 +65,7 @@ Console's Data Safety form.
 - [ ] App category: Finance
 - [ ] Contains ads: No
 - [ ] In-app purchases: No
-- [ ] Privacy policy URL added (required — see store/privacy-policy.html)
+- [ ] Privacy policy URL added (https://personal-pocket-nu.vercel.app/privacy)
 - [ ] Target API level meets current Play requirement (EAS/Expo SDK 54 handles this)
 - [ ] Data safety form completed (store/data-safety.md)
 - [ ] Content rating questionnaire completed
