@@ -9,7 +9,6 @@ import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { GlassRow } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { makeStyles } from "@/src/theme";
-import { usesNativeTabs } from "@/src/navigation";
 import { CATEGORY_META, getSummary } from "@/src/vault/schema";
 import { favoriteRecords } from "@/src/utils/helpers";
 import { useVault } from "@/src/vault/VaultContext";
@@ -29,7 +28,7 @@ export default function Favorites() {
     <View style={styles.screen}>
       <ScreenBackground />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: (usesNativeTabs ? insets.bottom : 0) + 32 }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: 32 }]}
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.title}>Favorites</Text>

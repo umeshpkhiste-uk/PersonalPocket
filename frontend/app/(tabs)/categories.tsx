@@ -10,7 +10,6 @@ import { SearchBar } from "@/src/components/shared/SearchBar";
 import { IconTile } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
-import { usesNativeTabs } from "@/src/navigation";
 import { ALL_CATEGORIES, CATEGORY_META } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
 
@@ -29,7 +28,7 @@ export default function Categories() {
     <View style={styles.screen}>
       <ScreenBackground />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: (usesNativeTabs ? insets.bottom : 0) + 32 }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: 32 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >

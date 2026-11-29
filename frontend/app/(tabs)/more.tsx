@@ -1,7 +1,7 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import Constants from "expo-constants";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -21,7 +21,27 @@ export default function Settings() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { settings, biometricAvailable, updateSettings, lock, exportVault, wipeAll } = useVault();
+  const { settings, biometricAvailable, biometricStatus, refreshBiometrics, setBiometricUnlock, updateSettings, lock, exportVault, wipeAll } = useVault();
+
+  // Re-check each time Settings opens, in case a fingerprint was added meanwhile.
+  useFocusEffect(
+    useCallback(() => {
+      refreshBiometrics();
+    }, [refreshBiometrics]),
+  );
+
+  const BIO_SUBTITLE: Record<string, string> = {
+    checking: "Checking this device…",
+    available: "Use your fingerprint or face to unlock",
+    "not-enrolled": "Add a fingerprint in your phone's Settings first",
+    "no-hardware": "No fingerprint or face sensor on this device",
+    unsupported: "Available in the phone app",
+  };
+
+  const onBiometricToggle = async (on: boolean) => {
+    const res = await setBiometricUnlock(on);
+    toast.show(res.message, res.ok ? "success" : "error");
+  };
 
   const [wipeConfirm, setWipeConfirm] = useState(false);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
@@ -97,12 +117,11 @@ export default function Settings() {
             </View>
           </Row>
           <Divider />
-          <Row icon="finger-print" tint="#16A34A" label="Biometric Unlock" subtitle={biometricAvailable ? "Fingerprint / Face ID" : "Not available on this device"}>
+          <Row icon="finger-print" tint="#16A34A" label="Fingerprint Unlock" subtitle={BIO_SUBTITLE[biometricStatus]}>
             <Switch
               testID="toggle-biometric"
               value={settings.biometricEnabled && biometricAvailable}
-              disabled={!biometricAvailable}
-              onValueChange={(v) => updateSettings({ biometricEnabled: v })}
+              onValueChange={onBiometricToggle}
               trackColor={{ true: colors.brandSecondary, false: colors.borderStrong }}
               thumbColor="#FFFFFF"
               {...({ activeThumbColor: "#FFFFFF" } as any)}

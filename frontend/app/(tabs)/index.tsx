@@ -1,32 +1,26 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { FrameModal } from "@/src/components/shared/FrameModal";
 import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { SearchBar } from "@/src/components/shared/SearchBar";
 import { RecentItems } from "@/src/components/dashboard/RecentItems";
 import { StatsGrid } from "@/src/components/dashboard/StatsGrid";
-import { AppLogo, IconTile } from "@/src/components/shared/ui";
+import { AppLogo } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
-import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
+import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { allRecords } from "@/src/utils/helpers";
-import { usesNativeTabs } from "@/src/navigation";
-import { ALL_CATEGORIES, CATEGORY_META, Category, getSummary, SUBTYPES } from "@/src/vault/schema";
+import { ALL_CATEGORIES, CATEGORY_META, getSummary } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
 
 export default function Home() {
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { data, lock } = useVault();
-  const [addPickerOpen, setAddPickerOpen] = useState(false);
+  const { data } = useVault();
   const [query, setQuery] = useState("");
-
-  const bottomChrome = usesNativeTabs ? insets.bottom : 0;
 
   const all = useMemo(() => allRecords(data), [data]);
 
@@ -41,11 +35,6 @@ export default function Home() {
       })
     : all.slice(0, 5);
 
-  const addToCategory = (category: Category) => {
-    setAddPickerOpen(false);
-    router.push({ pathname: "/form", params: { category, subtype: SUBTYPES[category][0]?.value ?? "" } });
-  };
-
   const stats = [
     { icon: "key", tint: "#2563EB", value: String(all.length), label: "Total Items", onPress: () => router.navigate("/(tabs)/categories") },
     { icon: "star", tint: "#F59E0B", value: String(favorites), label: "Favorites", onPress: () => router.navigate("/(tabs)/favorites") },
@@ -57,32 +46,14 @@ export default function Home() {
     <View style={styles.screen}>
       <ScreenBackground />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: bottomChrome + 120 }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: 48 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.topActions}>
-          <Pressable onPress={lock} style={styles.roundBtn} hitSlop={8} testID="home-lock-button" accessibilityLabel="Lock vault">
-            <Ionicons name="lock-closed-outline" size={19} color={colors.onSurface} />
-          </Pressable>
-          <Pressable
-            onPress={() => router.navigate("/(tabs)/more")}
-            style={styles.roundBtn}
-            hitSlop={8}
-            testID="home-settings-button"
-            accessibilityLabel="Settings"
-          >
-            <Ionicons name="settings-outline" size={20} color={colors.onSurface} />
-          </Pressable>
-        </View>
-
         <View style={styles.hero}>
-          <AppLogo size={76} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.brand}>PersonalPocket</Text>
-            <Text style={styles.tagline}>Your Personal Vault</Text>
-            <Text style={styles.taglineSmall}>Safe • Secure • Always Yours</Text>
-          </View>
+          <AppLogo size={64} />
+          <Text style={styles.brand}>PersonalPocket</Text>
+          <Text style={styles.tagline}>Your Personal Vault</Text>
         </View>
 
         <SearchBar value={query} onChangeText={setQuery} placeholder="Search your vault..." />
@@ -111,30 +82,6 @@ export default function Home() {
         )}
       </ScrollView>
 
-      <Pressable
-        onPress={() => setAddPickerOpen(true)}
-        style={[styles.fab, { bottom: usesNativeTabs ? insets.bottom + 16 : 16 }]}
-        testID="home-add-fab"
-        accessibilityLabel="Add item"
-      >
-        <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fabInner}>
-          <Ionicons name="add" size={28} color="#FFFFFF" />
-        </LinearGradient>
-      </Pressable>
-
-      <FrameModal visible={addPickerOpen} transparent animationType="fade" onRequestClose={() => setAddPickerOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setAddPickerOpen(false)} />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
-          <View style={styles.handle} />
-          <Text style={styles.sheetTitle}>Add to which category?</Text>
-          {ALL_CATEGORIES.map((cat) => (
-            <Pressable key={cat} style={styles.sheetOption} onPress={() => addToCategory(cat)} testID={`add-picker-${cat}`}>
-              <IconTile icon={CATEGORY_META[cat].icon} tint={CATEGORY_META[cat].tint} size={38} />
-              <Text style={styles.sheetOptionText}>{CATEGORY_META[cat].title}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </FrameModal>
     </View>
   );
 }
@@ -142,35 +89,13 @@ export default function Home() {
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { paddingHorizontal: 18, gap: 16 },
-  topActions: { flexDirection: "row", justifyContent: "flex-end", gap: 10 },
-  roundBtn: { ...glassStyle(colors), width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  hero: { flexDirection: "row", alignItems: "center", gap: 16, marginTop: -4 },
-  brand: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 26 },
-  tagline: { color: colors.onSurfaceTertiary, fontFamily: fonts.medium, fontSize: 14, marginTop: 2 },
-  taglineSmall: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 1 },
+  hero: { alignItems: "center", gap: 2, paddingBottom: 4 },
+  brand: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 24, marginTop: 10, textAlign: "center" },
+  tagline: { color: colors.muted, fontFamily: fonts.medium, fontSize: 13.5, textAlign: "center" },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
   sectionTitle: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 18 },
   viewAll: { flexDirection: "row", alignItems: "center", gap: 2 },
   viewAllText: { color: colors.brandPrimary, fontFamily: fonts.semibold, fontSize: 14 },
   empty: { ...glassStyle(colors), flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, padding: 16 },
   emptyText: { flex: 1, color: colors.muted, fontFamily: fonts.regular, fontSize: 13 },
-  // Sits 16px above the tab bar, aligned with the cards' right edge (content padding 18).
-  fab: { position: "absolute", right: 18, borderRadius: 28, boxShadow: "0 10px 24px rgba(37,99,235,0.4)" } as any,
-  fabInner: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
-  backdrop: { flex: 1, backgroundColor: colors.backdrop },
-  sheet: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.sheet,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    padding: 20,
-    gap: 2,
-  },
-  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: colors.borderStrong, alignSelf: "center", marginBottom: 12 },
-  sheetTitle: { color: colors.onSurface, fontFamily: fonts.bold, fontSize: 18, marginBottom: 8 },
-  sheetOption: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
-  sheetOptionText: { color: colors.onSurface, fontFamily: fonts.medium, fontSize: 15 },
 }));

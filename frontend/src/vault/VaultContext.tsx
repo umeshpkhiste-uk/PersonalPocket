@@ -93,11 +93,28 @@ function webSessionSetLastActive(t: number) {
   }
 }
 
+export type BiometricStatus = "checking" | "available" | "not-enrolled" | "no-hardware" | "unsupported";
+
+async function readBiometricStatus(): Promise<BiometricStatus> {
+  if (Platform.OS === "web") return "unsupported";
+  const [hasHardware, enrolled] = await Promise.all([
+    LocalAuthentication.hasHardwareAsync().catch(() => false),
+    LocalAuthentication.isEnrolledAsync().catch(() => false),
+  ]);
+  return !hasHardware ? "no-hardware" : !enrolled ? "not-enrolled" : "available";
+}
+
 interface VaultContextValue {
   status: VaultStatus;
   data: VaultData | null;
   settings: VaultSettings;
   biometricAvailable: boolean;
+  /** Why biometrics are or aren't usable, for the Settings row. */
+  biometricStatus: BiometricStatus;
+  /** Re-checks the sensor/enrolment (e.g. after the user adds a fingerprint). */
+  refreshBiometrics: () => Promise<BiometricStatus>;
+  /** Turns biometric unlock on (after a successful fingerprint/face check) or off. */
+  setBiometricUnlock: (on: boolean) => Promise<ActionResult>;
   setupPin: (pin: string) => Promise<void>;
   unlockWithPin: (pin: string) => Promise<boolean>;
   unlockWithBiometric: () => Promise<boolean>;
@@ -121,7 +138,8 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<VaultStatus>("loading");
   const [data, setData] = useState<VaultData | null>(null);
   const [settings, setSettings] = useState<VaultSettings>(DEFAULT_SETTINGS);
-  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricStatus, setBiometricStatus] = useState<BiometricStatus>("checking");
+  const biometricAvailable = biometricStatus === "available";
 
   const keyRef = useRef<string | null>(null);
   const settingsRef = useRef<VaultSettings>(DEFAULT_SETTINGS);
@@ -130,11 +148,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   // ---- bootstrap ---------------------------------------------------------
   useEffect(() => {
     (async () => {
-      const [hasHardware, enrolled] = await Promise.all([
-        LocalAuthentication.hasHardwareAsync().catch(() => false),
-        LocalAuthentication.isEnrolledAsync().catch(() => false),
-      ]);
-      setBiometricAvailable(Boolean(hasHardware && enrolled));
+      setBiometricStatus(await readBiometricStatus());
 
       const savedSettings = await storage.getItem<string>(K_SETTINGS, "");
       const loadedSettings = normalizeSettings(savedSettings);
@@ -167,7 +181,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   }, [settings.theme]);
 
   // ---- session timeout (auto-lock) ---------------------------------------------
-  const lastActiveRef = useRef(Date.now());
+  const lastActiveRef = useRef(0); // set by markActive() when the vault unlocks
   const lastWriteRef = useRef(0);
   const markActive = useCallback(() => {
     const now = Date.now();
@@ -273,9 +287,27 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       disableDeviceFallback: false,
     });
     if (!result.success) return false;
+    // A stale key (e.g. from before a reset) must not unlock anything.
+    const verifier = (await storage.secureGet<string>(K_VERIFIER, "")) ?? "";
+    if (!isKeyValid(stored, verifier)) {
+      await storage.secureRemove(K_BIOKEY);
+      return false;
+    }
     await finishUnlock(stored);
     return true;
   }, [finishUnlock]);
+
+  const refreshBiometrics = useCallback(async () => {
+    const next = await readBiometricStatus();
+    setBiometricStatus(next);
+    return next;
+  }, []);
+
+  // Fingerprints can be added in the phone's settings while the app is open.
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (s) => s === "active" && refreshBiometrics());
+    return () => sub.remove();
+  }, [refreshBiometrics]);
 
   const lock = useCallback(() => {
     keyRef.current = null;
@@ -363,6 +395,27 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [persistSettings],
+  );
+
+  const setBiometricUnlock = useCallback(
+    async (on: boolean): Promise<ActionResult> => {
+      if (!on) {
+        await updateSettings({ biometricEnabled: false });
+        return { ok: true, message: "Fingerprint unlock turned off" };
+      }
+      const status = await refreshBiometrics();
+      if (status === "unsupported") return { ok: false, message: "Fingerprint unlock works in the phone app, not in the browser." };
+      if (status === "no-hardware") return { ok: false, message: "This device has no fingerprint or face sensor." };
+      if (status === "not-enrolled") return { ok: false, message: "Add a fingerprint in your phone's Settings first, then try again." };
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: "Confirm to enable fingerprint unlock",
+        cancelLabel: "Cancel",
+      });
+      if (!result.success) return { ok: false, message: "Fingerprint not confirmed. Unlock stays PIN-only." };
+      await updateSettings({ biometricEnabled: true });
+      return { ok: true, message: "Fingerprint unlock is on" };
+    },
+    [refreshBiometrics, updateSettings],
   );
 
   // ---- export -------------------------------------------------------------
@@ -472,6 +525,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     data,
     settings,
     biometricAvailable,
+    biometricStatus,
+    refreshBiometrics,
+    setBiometricUnlock,
     setupPin,
     unlockWithPin,
     unlockWithBiometric,
@@ -496,3 +552,4 @@ export function useVault(): VaultContextValue {
   if (!ctx) throw new Error("useVault must be used within VaultProvider");
   return ctx;
 }
+

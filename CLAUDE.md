@@ -7,7 +7,7 @@ Expo SDK 58 + React Native 0.88 + expo-router, shipped to the web on Vercel and 
 - `frontend/` — the app (Vercel, EAS and the Dockerfile build from here)
   - `app/` — expo-router screens. `(tabs)/` = Home, Categories, Favorites, Settings (`more.tsx`).
     Stack screens: `detail`, `form`, `category`, `change-pin`, `restore`, `info`, `setup`, `unlock`.
-  - `src/components/` — `auth/` (PinPad, PrivacyCover), `dashboard/` (StatsGrid, RecentItems), `records/` (CategoryScreen, RecordCard, Field, DetailRow, ChipRow, CustomFieldRow), `shared/` (ui.tsx, FrameModal, ScreenBackground, Toast, SearchBar, ConfirmSheet, EmptyState, error-boundary)
+  - `src/components/` — `auth/` (PinPad, PrivacyCover), `dashboard/` (StatsGrid, RecentItems), `records/` (AddItemSheet, CategoryScreen, RecordCard, Field, DetailRow, ChipRow, CustomFieldRow), `shared/` (ui.tsx, CenterFabTabBar, OptionSheet, FrameModal, ScreenBackground, Toast, SearchBar, ConfirmSheet, EmptyState, error-boundary)
   - `src/services/` — `crypto.ts` (PBKDF2 + AES), `auth.ts` (PIN → key/verifier), `database.ts` (storage keys, seal/open vault, backups, restore merge), `storage/` (device/browser storage), `api.ts` (QueryClient; no network use for vault data)
   - `src/vault/` — `VaultContext.tsx` (React state + I/O, calls the services), `schema.ts` (categories, fields, sample data)
   - `src/utils/` — `helpers.ts` (genId, allRecords, favoriteRecords), `validators.ts` (PIN, website), `format.ts`, `logger.ts` (the only place to log; redacts key-like strings)

@@ -79,7 +79,7 @@ const PAGES: Record<Page, { title: string; sections: Section[] }> = {
         icon: "add-circle-outline",
         tint: "#2563EB",
         title: "Adding items",
-        body: "Tap the + button on Home and pick a category, or open a category and tap + there.",
+        body: "Tap the + in the middle of the bottom bar and pick a category, or open a category and tap + there.",
       },
       {
         icon: "star-outline",

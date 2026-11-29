@@ -12,7 +12,7 @@ import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { SearchBar } from "@/src/components/shared/SearchBar";
 import { fonts } from "@/src/typography";
 import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
-import { goBack, usesNativeTabs } from "@/src/navigation";
+import { goBack } from "@/src/navigation";
 import {
   CATEGORY_META,
   Category,
@@ -46,7 +46,7 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
 
   // Outside the tab navigator (showBack) there's no tab bar eating into the
   // bottom inset, so use it directly instead of the tab-bar-aware offsets.
-  const bottomChrome = showBack ? insets.bottom : usesNativeTabs ? insets.bottom : 0;
+  const bottomChrome = showBack ? insets.bottom : 0;
 
   const [query, setQuery] = useState("");
   const [subtype, setSubtype] = useState<string>("all");
@@ -130,13 +130,7 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
         style={[
           styles.fab,
           {
-            bottom: showBack
-              ? insets.bottom + 16
-              : usesNativeTabs
-                ? insets.bottom + 16
-                : Platform.OS === "web"
-                  ? 16 + 64
-                  : 16,
+            bottom: showBack ? insets.bottom + 16 : 16,
           },
         ]}
         testID="add-record-fab"

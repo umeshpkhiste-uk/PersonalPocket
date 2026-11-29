@@ -51,10 +51,10 @@ const light = {
   divider: "rgba(15,23,42,0.06)",
 
   // Glass + surfaces that differ per theme
-  glassBg: "rgba(255,255,255,0.62)",
-  glassBorder: "rgba(255,255,255,0.85)",
+  glassBg: "rgba(255,255,255,0.92)",
+  glassBorder: "rgba(15,23,42,0.06)",
   glassStrong: "rgba(255,255,255,0.85)",
-  glassShadow: "0 8px 24px rgba(37,99,235,0.08)",
+  glassShadow: "0 2px 12px rgba(15,23,42,0.05)",
   glassShadowColor: "#1E3A8A",
   softButton: "rgba(219,234,254,0.7)",
   outlineButton: "rgba(255,255,255,0.55)",
@@ -69,8 +69,7 @@ const light = {
   dangerButton: "#DC2626",
   backdrop: "rgba(15,23,42,0.45)",
   pageBg: "#E6EEFF",
-  bgGradient: ["#E8F0FF", "#F1EEFF", "#E9F3FF"] as readonly [string, string, string],
-  blobs: ["#93C5FD", "#C4B5FD", "#A5F3FC"] as readonly [string, string, string],
+  bgGradient: ["#F6F8FC", "#F3F6FB", "#F1F4FA"] as readonly [string, string, string],
 };
 
 export type ThemeColors = typeof light;
@@ -110,8 +109,8 @@ const dark: ThemeColors = {
   borderStrong: "#334155",
   divider: "rgba(255,255,255,0.08)",
 
-  glassBg: "rgba(30,41,59,0.55)",
-  glassBorder: "rgba(148,163,184,0.18)",
+  glassBg: "rgba(22,31,49,0.92)",
+  glassBorder: "rgba(148,163,184,0.12)",
   glassStrong: "rgba(30,41,59,0.9)",
   glassShadow: "0 8px 24px rgba(0,0,0,0.35)",
   glassShadowColor: "#000000",
@@ -128,8 +127,7 @@ const dark: ThemeColors = {
   dangerButton: "#DC2626",
   backdrop: "rgba(0,0,0,0.6)",
   pageBg: "#060B16",
-  bgGradient: ["#0B1220", "#121735", "#0A1A2F"],
-  blobs: ["#1D4ED8", "#6D28D9", "#0E7490"],
+  bgGradient: ["#0B1220", "#0C1322", "#0B1220"],
 };
 
 export const defaultScheme = "light" satisfies ColorScheme;
