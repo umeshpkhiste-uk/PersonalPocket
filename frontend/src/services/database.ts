@@ -58,6 +58,8 @@ export function normalizeVault(parsed: Partial<VaultData> | null | undefined): V
       defs.map((c) => [c.id, Array.isArray(parsed.customRecords?.[c.id]) ? parsed.customRecords![c.id] : []]),
     );
   }
+  const hidden = Array.isArray(parsed.hiddenCategories) ? parsed.hiddenCategories.filter((c) => ALL_CATEGORIES.includes(c)) : [];
+  if (hidden.length) base.hiddenCategories = hidden;
   return base;
 }
 
@@ -127,6 +129,11 @@ export function mergeVaults(current: VaultData, restored: Partial<VaultData>): {
   const counts = { added: 0, updated: 0 };
   const next: VaultData = { ...current };
   for (const cat of ALL_CATEGORIES) next[cat] = mergeList(current[cat], restored[cat], counts);
+  // A deleted built-in comes back if the backup has items for it.
+  if (current.hiddenCategories?.length) {
+    const hidden = current.hiddenCategories.filter((c) => !next[c].length);
+    next.hiddenCategories = hidden.length ? hidden : undefined;
+  }
 
   const restoredDefs = (restored.customCategories ?? []).filter((c) => c?.id && c?.title);
   if (restoredDefs.length) {

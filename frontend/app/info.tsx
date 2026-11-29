@@ -85,7 +85,7 @@ const PAGES: Record<Page, { title: string; sections: Section[] }> = {
         icon: "folder-open-outline",
         tint: "#7C3AED",
         title: "Your own categories",
-        body: "Categories tab → Add Category at the bottom. Name it, pick an icon and colour. To remove one, open it and tap the bin at the top (built-in categories can't be removed).",
+        body: "Categories tab → Add Category at the bottom. Name it, pick an icon and colour. To delete any category, tap the bin on its card (or at the top of the category). You'll be asked first, and its entries are deleted with it. Deleted built-in categories can be added back by name.",
       },
       {
         icon: "star-outline",

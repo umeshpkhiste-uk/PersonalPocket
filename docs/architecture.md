@@ -31,7 +31,7 @@ imports, so they run under Node and are covered by `frontend/tests` (`npm test`)
 |---|---|
 | `pp_salt` | PBKDF2 salt (hex) |
 | `pp_verifier` | `sha256(key)` — checks a PIN without decrypting |
-| `pp_data` | AES-encrypted JSON of all records, plus user-created categories (`customCategories`, `customRecords`) |
+| `pp_data` | AES-encrypted JSON of all records, plus user-created categories (`customCategories`, `customRecords`) and deleted built-ins (`hiddenCategories`) |
 | `pp_settings` | biometric, hide-in-screenshots, auto-lock minutes, theme |
 | `pp_biokey` | key copy in SecureStore, only if biometric unlock is on |
 | `pp_web_session_key` | web only, sessionStorage |

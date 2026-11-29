@@ -40,7 +40,7 @@ import {
   buildSampleData,
   CategoryId,
   recordsOf,
-  removeCustomCategory,
+  removeCategory,
   VaultData,
   VaultRecord,
   withRecords,
@@ -407,7 +407,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   const deleteCategory = useCallback(
     async (id: CategoryId) => {
       if (!data) return;
-      const next = removeCustomCategory(data, id);
+      const next = removeCategory(data, id);
       setData(next);
       await persistData(next);
     },

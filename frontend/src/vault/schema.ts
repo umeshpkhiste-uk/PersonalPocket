@@ -36,6 +36,8 @@ export interface VaultData {
   customCategories?: CustomCategoryDef[];
   /** Records of custom categories, keyed by category id. */
   customRecords?: Record<string, VaultRecord[]>;
+  /** Built-in categories the user deleted; hidden until re-added by name. */
+  hiddenCategories?: Category[];
   credentials: VaultRecord[];
   banking: VaultRecord[];
   investments: VaultRecord[];
@@ -559,7 +561,8 @@ export function isBuiltinCategory(id: CategoryId): id is Category {
 
 /** Built-in categories first, then the user's own in the order they were created. */
 export function listCategories(data: VaultData | null | undefined): CategoryId[] {
-  return [...ALL_CATEGORIES, ...(data?.customCategories ?? []).map((c) => c.id)];
+  const hidden = data?.hiddenCategories ?? [];
+  return [...ALL_CATEGORIES.filter((c) => !hidden.includes(c)), ...(data?.customCategories ?? []).map((c) => c.id)];
 }
 
 export function categoryMeta(data: VaultData | null | undefined, id: CategoryId): CategoryMeta {
@@ -594,6 +597,11 @@ export function addCustomCategory(
   const title = input.title.trim().replace(/\s+/g, " ");
   if (!title) return { ok: false, message: "Give the category a name." };
   if (title.length > CATEGORY_NAME_MAX) return { ok: false, message: `Keep the name under ${CATEGORY_NAME_MAX} characters.` };
+  // Re-adding a deleted built-in by name brings it back (with its own fields).
+  const hiddenMatch = (data.hiddenCategories ?? []).find((c) => CATEGORY_META[c].title.toLowerCase() === title.toLowerCase());
+  if (hiddenMatch) {
+    return { ok: true, id: hiddenMatch, data: { ...data, hiddenCategories: data.hiddenCategories!.filter((c) => c !== hiddenMatch) } };
+  }
   const taken = listCategories(data).some((id) => categoryMeta(data, id).title.toLowerCase() === title.toLowerCase());
   if (taken) return { ok: false, message: `You already have a "${title}" category.` };
   const id = `c_${genId()}`;
@@ -605,9 +613,12 @@ export function addCustomCategory(
   };
 }
 
-/** Removes a user category and its items. Built-in categories can't be removed. */
-export function removeCustomCategory(data: VaultData, id: CategoryId): VaultData {
-  if (isBuiltinCategory(id)) return data;
+/** Removes a category and all its items. Built-ins are emptied and hidden (re-add by name to restore). */
+export function removeCategory(data: VaultData, id: CategoryId): VaultData {
+  if (isBuiltinCategory(id)) {
+    const hidden = data.hiddenCategories ?? [];
+    return { ...data, [id]: [], hiddenCategories: hidden.includes(id) ? hidden : [...hidden, id] };
+  }
   const { [id]: _removed, ...rest } = data.customRecords ?? {};
   return { ...data, customCategories: (data.customCategories ?? []).filter((c) => c.id !== id), customRecords: rest };
 }

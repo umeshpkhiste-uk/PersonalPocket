@@ -13,7 +13,7 @@ import {
   getSummary,
   listCategories,
   recordsOf,
-  removeCustomCategory,
+  removeCategory,
   requiredKey,
   subtypesOf,
   withRecords,
@@ -61,13 +61,26 @@ test("records in a custom category show up everywhere records are listed", () =>
   assert.equal(recordsOf(data, id).length, 0, "input not mutated");
 });
 
-test("deleting a custom category removes it and its items; built-ins can't be deleted", () => {
+test("deleting a custom category removes it and its items", () => {
   const { data, id } = withCategory();
   const filled = withRecords(data, id, [rec("r1", "x") as any]);
-  const gone = removeCustomCategory(filled, id);
+  const gone = removeCategory(filled, id);
   assert.deepEqual(listCategories(gone), ALL_CATEGORIES);
   assert.equal(recordsOf(gone, id).length, 0);
-  assert.equal(removeCustomCategory(filled, "banking"), filled);
+});
+
+test("deleting a built-in empties and hides it; re-adding it by name brings it back", () => {
+  const filled = withRecords(emptyData(), "banking", [rec("r1", "x") as any]);
+  const gone = removeCategory(filled, "banking");
+  assert.ok(!listCategories(gone).includes("banking"));
+  assert.equal(allRecords(gone).length, 0);
+  assert.ok(!listCategories(normalizeVault(gone)).includes("banking"), "survives reopen");
+  const back = addCustomCategory(gone, { title: "banking", icon: "x", tint: "#000" });
+  assert.ok(back.ok);
+  assert.equal(back.id, "banking");
+  assert.ok(listCategories(back.data).includes("banking"));
+  // A restored backup with items for a deleted built-in shows it again.
+  assert.ok(listCategories(mergeVaults(gone, filled).next).includes("banking"));
 });
 
 test("custom categories survive saving and reopening the encrypted vault", () => {

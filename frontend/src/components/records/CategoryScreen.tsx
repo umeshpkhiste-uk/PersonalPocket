@@ -5,17 +5,16 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChipRow } from "@/src/components/records/ChipRow";
-import { ConfirmSheet } from "@/src/components/shared/ConfirmSheet";
+import { DeleteCategorySheet } from "@/src/components/records/DeleteCategorySheet";
 import { EmptyState } from "@/src/components/shared/EmptyState";
 import { GradientButton } from "@/src/components/shared/ui";
-import { useToast } from "@/src/components/shared/Toast";
 import { RecordCard } from "@/src/components/records/RecordCard";
 import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { SearchBar } from "@/src/components/shared/SearchBar";
 import { fonts } from "@/src/typography";
 import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { goBack } from "@/src/navigation";
-import { categoryMeta, CategoryId, getFields, getSummary, isBuiltinCategory, recordsOf, subtypesOf, VaultRecord } from "@/src/vault/schema";
+import { categoryMeta, CategoryId, getFields, getSummary, recordsOf, subtypesOf, VaultRecord } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
 
 function searchableText(category: CategoryId, rec: VaultRecord): string {
@@ -35,11 +34,9 @@ export function CategoryScreen({ category, showBack }: { category: CategoryId; s
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { data, lock, deleteCategory } = useVault();
-  const toast = useToast();
+  const { data } = useVault();
   const meta = categoryMeta(data, category);
   const subtypes = subtypesOf(category);
-  const custom = !isBuiltinCategory(category);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Outside the tab navigator (showBack) there's no tab bar eating into the
@@ -81,22 +78,16 @@ export function CategoryScreen({ category, showBack }: { category: CategoryId; s
             </Pressable>
           ) : null}
           <Text style={[styles.title, showBack && styles.titleWithBack]}>{meta.title}</Text>
-          {custom ? (
-            <Pressable
-              onPress={() => setConfirmDelete(true)}
-              style={styles.lockBtn}
-              hitSlop={8}
-              testID="category-delete"
-              accessibilityRole="button"
-              accessibilityLabel={`Delete ${meta.title} category`}
-            >
-              <Ionicons name="trash-outline" size={20} color={colors.error} />
-            </Pressable>
-          ) : (
-            <Pressable onPress={lock} style={styles.lockBtn} hitSlop={8} testID="lock-button" accessibilityLabel="Lock vault">
-              <Ionicons name="lock-closed-outline" size={20} color={colors.brandPrimary} />
-            </Pressable>
-          )}
+          <Pressable
+            onPress={() => setConfirmDelete(true)}
+            style={styles.lockBtn}
+            hitSlop={8}
+            testID="category-delete"
+            accessibilityRole="button"
+            accessibilityLabel={`Delete ${meta.title} category`}
+          >
+            <Ionicons name="trash-outline" size={20} color={colors.error} />
+          </Pressable>
         </View>
         <SearchBar value={query} onChangeText={setQuery} placeholder={`Search ${meta.title.toLowerCase()}`} />
       </View>
@@ -141,20 +132,10 @@ export function CategoryScreen({ category, showBack }: { category: CategoryId; s
         }
       />
 
-      <ConfirmSheet
-        visible={confirmDelete}
-        destructive
-        icon="trash-outline"
-        title={`Delete “${meta.title}”?`}
-        message={records.length ? `This also deletes its ${records.length} item${records.length === 1 ? "" : "s"}. This cannot be undone.` : "This removes the empty category."}
-        confirmLabel="Delete Category"
-        onConfirm={async () => {
-          setConfirmDelete(false);
-          await deleteCategory(category);
-          toast.show(`${meta.title} deleted`, "success");
-          goBack("/(tabs)/categories");
-        }}
-        onCancel={() => setConfirmDelete(false)}
+      <DeleteCategorySheet
+        category={confirmDelete ? category : null}
+        onClose={() => setConfirmDelete(false)}
+        onDeleted={() => goBack("/(tabs)/categories")}
       />
     </View>
   );
