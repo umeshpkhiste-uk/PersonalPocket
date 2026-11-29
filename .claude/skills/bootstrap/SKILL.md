@@ -1,4 +1,5 @@
 ---
+name: bootstrap
 description: Set up a fresh clone so the app runs locally
 ---
 Run `scripts/setup.sh` from the repo root, then start the dev server in the background with

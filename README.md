@@ -7,14 +7,17 @@ Live web app: https://personal-pocket-nu.vercel.app
 
 ```
 PersonalPocket/
-├── CLAUDE.md                     # project guide and rules for Claude Code
+├── CLAUDE.md                     # Claude Code guide (imports AGENTS.md)
+├── CLAUDE.local.md               # personal, git-ignored
+├── AGENTS.md                     # shared agent guide (Claude Code, Codex, Cursor, Copilot)
 ├── .claude/
 │   ├── settings.json             # shared permissions + hooks
 │   ├── settings.local.json       # personal, git-ignored
-│   ├── commands/                 # review, deploy, test-all, bootstrap
-│   ├── skills/                   # code-review/ (scripts, references, assets), test-writer, security-audit, refactor, verify-web
-│   ├── agents/                   # code-reviewer, test-writer, security-auditor, devops-sre
-│   ├── hooks/                    # protect-secrets.sh
+│   ├── rules/                    # code-style.md, api-conventions.md, testing.md
+│   ├── skills/                   # deploy/ (SKILL.md, deploy-config.md), review, test-all, bootstrap, code-review, test-writer, security-audit, refactor, verify-web
+│   ├── agents/                   # code-reviewer, security-auditor, test-writer, devops-sre
+│   ├── hooks/                    # protect-secrets.sh, validate-bash.sh
+│   ├── worktrees/                # git-ignored
 │   └── plugins/
 │       ├── manifest.json         # local plugin marketplace
 │       └── vault-guard/          # flags edits that break project rules

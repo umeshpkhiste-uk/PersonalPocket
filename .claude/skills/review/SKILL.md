@@ -1,4 +1,5 @@
 ---
+name: review
 description: Review uncommitted changes (or a given path) for bugs, rule breaks and security issues
 ---
 Use the `code-review` skill on `git diff HEAD` (or on $ARGUMENTS if given).

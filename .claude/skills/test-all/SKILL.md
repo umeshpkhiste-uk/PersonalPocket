@@ -1,4 +1,5 @@
 ---
+name: test-all
 description: Run type check, lint, unit + integration tests, then the browser smoke test at phone and desktop sizes
 ---
 1. In `frontend/`: `npm run typecheck`, `npm run lint`, `npm test`. Report failures and stop if any are new.
