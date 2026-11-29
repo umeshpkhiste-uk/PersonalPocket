@@ -17,3 +17,4 @@
 /docker/
 /.mcp.json
 /demo-backup.json
+/app.config.js
