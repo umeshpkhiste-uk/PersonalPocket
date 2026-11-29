@@ -5,14 +5,16 @@ import { View } from "react-native";
 import { GlassRow } from "@/src/components/shared/ui";
 import { formatRelativeTime } from "@/src/utils/format";
 import type { VaultItem } from "@/src/utils/helpers";
-import { CATEGORY_META, getSummary } from "@/src/vault/schema";
+import { categoryMeta, getSummary } from "@/src/vault/schema";
+import { useVault } from "@/src/vault/VaultContext";
 
 /** Glass rows for vault items; tapping one opens its detail screen. */
 export function RecentItems({ items }: { items: VaultItem[] }) {
+  const { data } = useVault();
   return (
     <View style={{ gap: 10 }}>
       {items.map(({ category, record }) => {
-        const meta = CATEGORY_META[category];
+        const meta = categoryMeta(data, category);
         const s = getSummary(category, record);
         return (
           <GlassRow

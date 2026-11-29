@@ -16,14 +16,7 @@ import { fonts } from "@/src/typography";
 import { goBack } from "@/src/navigation";
 import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { genId } from "@/src/utils/helpers";
-import {
-  CATEGORY_META,
-  Category,
-  CustomField,
-  getFields,
-  SUBTYPES,
-  VaultRecord,
-} from "@/src/vault/schema";
+import { categoryMeta, CategoryId, CustomField, getFields, subtypesOf, VaultRecord } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
 
 export default function Form() {
@@ -31,11 +24,11 @@ export default function Form() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const params = useLocalSearchParams<{ category: Category; subtype?: string; id?: string }>();
+  const params = useLocalSearchParams<{ category: CategoryId; subtype?: string; id?: string }>();
   const category = params.category;
-  const { getRecord, upsertRecord } = useVault();
-  const meta = CATEGORY_META[category];
-  const subtypes = SUBTYPES[category];
+  const { data, getRecord, upsertRecord } = useVault();
+  const meta = categoryMeta(data, category);
+  const subtypes = subtypesOf(category);
 
   const editing = Boolean(params.id);
   const existing = editing ? getRecord(category, params.id!) : undefined;

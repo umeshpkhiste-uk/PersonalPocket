@@ -1,29 +1,24 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, Platform, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChipRow } from "@/src/components/records/ChipRow";
+import { ConfirmSheet } from "@/src/components/shared/ConfirmSheet";
 import { EmptyState } from "@/src/components/shared/EmptyState";
+import { GradientButton } from "@/src/components/shared/ui";
+import { useToast } from "@/src/components/shared/Toast";
 import { RecordCard } from "@/src/components/records/RecordCard";
 import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { SearchBar } from "@/src/components/shared/SearchBar";
 import { fonts } from "@/src/typography";
-import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
+import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { goBack } from "@/src/navigation";
-import {
-  CATEGORY_META,
-  Category,
-  getFields,
-  getSummary,
-  SUBTYPES,
-  VaultRecord,
-} from "@/src/vault/schema";
+import { categoryMeta, CategoryId, getFields, getSummary, isBuiltinCategory, recordsOf, subtypesOf, VaultRecord } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
 
-function searchableText(category: Category, rec: VaultRecord): string {
+function searchableText(category: CategoryId, rec: VaultRecord): string {
   const parts: string[] = [];
   const fields = getFields(category, rec.subtype);
   for (const f of fields) {
@@ -36,13 +31,16 @@ function searchableText(category: Category, rec: VaultRecord): string {
   return parts.join(" ").toLowerCase();
 }
 
-export function CategoryScreen({ category, showBack }: { category: Category; showBack?: boolean }) {
+export function CategoryScreen({ category, showBack }: { category: CategoryId; showBack?: boolean }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { data, lock } = useVault();
-  const meta = CATEGORY_META[category];
-  const subtypes = SUBTYPES[category];
+  const { data, lock, deleteCategory } = useVault();
+  const toast = useToast();
+  const meta = categoryMeta(data, category);
+  const subtypes = subtypesOf(category);
+  const custom = !isBuiltinCategory(category);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Outside the tab navigator (showBack) there's no tab bar eating into the
   // bottom inset, so use it directly instead of the tab-bar-aware offsets.
@@ -51,7 +49,7 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
   const [query, setQuery] = useState("");
   const [subtype, setSubtype] = useState<string>("all");
 
-  const records = data?.[category] ?? [];
+  const records = recordsOf(data, category);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -83,9 +81,22 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
             </Pressable>
           ) : null}
           <Text style={[styles.title, showBack && styles.titleWithBack]}>{meta.title}</Text>
-          <Pressable onPress={lock} style={styles.lockBtn} hitSlop={8} testID="lock-button">
-            <Ionicons name="lock-closed-outline" size={20} color={colors.brandPrimary} />
-          </Pressable>
+          {custom ? (
+            <Pressable
+              onPress={() => setConfirmDelete(true)}
+              style={styles.lockBtn}
+              hitSlop={8}
+              testID="category-delete"
+              accessibilityRole="button"
+              accessibilityLabel={`Delete ${meta.title} category`}
+            >
+              <Ionicons name="trash-outline" size={20} color={colors.error} />
+            </Pressable>
+          ) : (
+            <Pressable onPress={lock} style={styles.lockBtn} hitSlop={8} testID="lock-button" accessibilityLabel="Lock vault">
+              <Ionicons name="lock-closed-outline" size={20} color={colors.brandPrimary} />
+            </Pressable>
+          )}
         </View>
         <SearchBar value={query} onChangeText={setQuery} placeholder={`Search ${meta.title.toLowerCase()}`} />
       </View>
@@ -97,7 +108,7 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
         keyExtractor={(item) => item.id}
         contentContainerStyle={[
           styles.list,
-          { paddingTop: subtypes.length > 0 ? 4 : 12, paddingBottom: bottomChrome + 110 },
+          { paddingTop: subtypes.length > 0 ? 4 : 12, paddingBottom: bottomChrome + 32 },
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -110,6 +121,11 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
             onPress={() => router.push({ pathname: "/detail", params: { category, id: item.id } })}
           />
         )}
+        ListFooterComponent={
+          filtered.length > 0 ? (
+            <GradientButton label={`Add ${meta.singular}`} icon="add" onPress={addRecord} testID="category-add" style={styles.addBtn} />
+          ) : undefined
+        }
         ListEmptyComponent={
           <EmptyState
             icon={query ? "search-outline" : meta.icon}
@@ -125,20 +141,21 @@ export function CategoryScreen({ category, showBack }: { category: Category; sho
         }
       />
 
-      <Pressable
-        onPress={addRecord}
-        style={[
-          styles.fab,
-          {
-            bottom: showBack ? insets.bottom + 16 : 16,
-          },
-        ]}
-        testID="add-record-fab"
-      >
-        <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fabInner}>
-          <Ionicons name="add" size={30} color="#FFFFFF" />
-        </LinearGradient>
-      </Pressable>
+      <ConfirmSheet
+        visible={confirmDelete}
+        destructive
+        icon="trash-outline"
+        title={`Delete “${meta.title}”?`}
+        message={records.length ? `This also deletes its ${records.length} item${records.length === 1 ? "" : "s"}. This cannot be undone.` : "This removes the empty category."}
+        confirmLabel="Delete Category"
+        onConfirm={async () => {
+          setConfirmDelete(false);
+          await deleteCategory(category);
+          toast.show(`${meta.title} deleted`, "success");
+          goBack("/(tabs)/categories");
+        }}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </View>
   );
 }
@@ -158,6 +175,5 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: "center",
   },
   list: { paddingHorizontal: 16 },
-  fab: { position: "absolute", right: 20, borderRadius: 30, boxShadow: "0 10px 24px rgba(37,99,235,0.4)" } as any,
-  fabInner: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
+  addBtn: { marginTop: 18, alignSelf: "center", minWidth: 220 },
 }));

@@ -2,7 +2,7 @@
 // Pure functions (no React Native) so they can be tested under Node; VaultContext does the I/O.
 import type { ActionResult, BackupFile, VaultSettings } from "../types";
 import { parseAutoLockMinutes } from "../utils/validators";
-import { emptyData, type Category, type VaultData } from "../vault/schema";
+import { ALL_CATEGORIES, emptyData, type CustomCategoryDef, type VaultData, type VaultRecord } from "../vault/schema";
 import { decryptString, deriveKey, encryptString } from "./crypto";
 
 export const STORAGE_KEYS = {
@@ -47,7 +47,17 @@ export function isIdleExpired(lastActive: number, now: number, minutes: number):
 export function normalizeVault(parsed: Partial<VaultData> | null | undefined): VaultData {
   const base = emptyData();
   if (!parsed) return base;
-  for (const cat of Object.keys(base) as Category[]) base[cat] = Array.isArray(parsed[cat]) ? parsed[cat]! : [];
+  for (const cat of ALL_CATEGORIES) base[cat] = Array.isArray(parsed[cat]) ? parsed[cat]! : [];
+  // User-created categories: keep well-formed definitions and only their records.
+  const defs = (Array.isArray(parsed.customCategories) ? parsed.customCategories : []).filter(
+    (c): c is CustomCategoryDef => !!c && typeof c.id === "string" && typeof c.title === "string",
+  );
+  if (defs.length) {
+    base.customCategories = defs;
+    base.customRecords = Object.fromEntries(
+      defs.map((c) => [c.id, Array.isArray(parsed.customRecords?.[c.id]) ? parsed.customRecords![c.id] : []]),
+    );
+  }
   return base;
 }
 
@@ -95,27 +105,41 @@ export function openBackup(backup: BackupFile, pin: string, fallbackSalt: string
   }
 }
 
-/** Adds records missing from `current`; replaces one only if the backup copy is newer. */
-export function mergeVaults(current: VaultData, restored: Partial<VaultData>): { next: VaultData; added: number; updated: number } {
-  const next = { ...current };
-  let added = 0;
-  let updated = 0;
-  for (const cat of Object.keys(next) as Category[]) {
-    const list = [...next[cat]];
-    for (const rec of restored[cat] ?? []) {
-      if (!rec?.id) continue;
-      const i = list.findIndex((r) => r.id === rec.id);
-      if (i < 0) {
-        list.push(rec);
-        added++;
-      } else if ((rec.updatedAt ?? "") > (list[i].updatedAt ?? "")) {
-        list[i] = rec;
-        updated++;
-      }
+/** Merges one category's records: adds missing ones; replaces one only if the backup copy is newer. */
+function mergeList(list: VaultRecord[], incoming: VaultRecord[] | undefined, counts: { added: number; updated: number }): VaultRecord[] {
+  const out = [...list];
+  for (const rec of incoming ?? []) {
+    if (!rec?.id) continue;
+    const i = out.findIndex((r) => r.id === rec.id);
+    if (i < 0) {
+      out.push(rec);
+      counts.added++;
+    } else if ((rec.updatedAt ?? "") > (out[i].updatedAt ?? "")) {
+      out[i] = rec;
+      counts.updated++;
     }
-    next[cat] = list;
   }
-  return { next, added, updated };
+  return out;
+}
+
+/** Adds records (and user categories) missing from `current`; replaces a record only if the backup copy is newer. */
+export function mergeVaults(current: VaultData, restored: Partial<VaultData>): { next: VaultData; added: number; updated: number } {
+  const counts = { added: 0, updated: 0 };
+  const next: VaultData = { ...current };
+  for (const cat of ALL_CATEGORIES) next[cat] = mergeList(current[cat], restored[cat], counts);
+
+  const restoredDefs = (restored.customCategories ?? []).filter((c) => c?.id && c?.title);
+  if (restoredDefs.length) {
+    const defs = [...(current.customCategories ?? [])];
+    const records = { ...(current.customRecords ?? {}) };
+    for (const def of restoredDefs) {
+      if (!defs.some((d) => d.id === def.id)) defs.push(def);
+      records[def.id] = mergeList(records[def.id] ?? [], restored.customRecords?.[def.id], counts);
+    }
+    next.customCategories = defs;
+    next.customRecords = records;
+  }
+  return { next, ...counts };
 }
 
 export function restoreMessage(added: number, updated: number): string {

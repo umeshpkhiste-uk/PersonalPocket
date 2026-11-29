@@ -9,7 +9,7 @@ import { ScreenBackground } from "@/src/components/shared/ScreenBackground";
 import { GlassRow } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { makeStyles } from "@/src/theme";
-import { CATEGORY_META, getSummary } from "@/src/vault/schema";
+import { categoryMeta, getSummary } from "@/src/vault/schema";
 import { favoriteRecords } from "@/src/utils/helpers";
 import { useVault } from "@/src/vault/VaultContext";
 
@@ -36,11 +36,11 @@ export default function Favorites() {
           <EmptyState
             icon="star-outline"
             title="No favorites yet"
-            message="Open any item and tap “Add to Favorites” to keep it one tap away."
+            message="Open any item and tap the star at the top to keep it one tap away."
           />
         ) : (
           items.map(({ category, record }) => {
-            const meta = CATEGORY_META[category];
+            const meta = categoryMeta(data, category);
             const s = getSummary(category, record);
             return (
               <GlassRow

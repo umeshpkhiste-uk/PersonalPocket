@@ -10,7 +10,8 @@ import { SearchBar } from "@/src/components/shared/SearchBar";
 import { IconTile } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { brandGradient, glassStyle, makeStyles, useTheme } from "@/src/theme";
-import { ALL_CATEGORIES, CATEGORY_META } from "@/src/vault/schema";
+import { AddCategorySheet } from "@/src/components/records/AddCategorySheet";
+import { categoryMeta, listCategories, recordsOf } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
 
 export default function Categories() {
@@ -20,9 +21,10 @@ export default function Categories() {
   const { data } = useVault();
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
+  const [adding, setAdding] = useState(false);
 
   const q = query.trim().toLowerCase();
-  const shown = ALL_CATEGORIES.filter((c) => !q || CATEGORY_META[c].title.toLowerCase().includes(q));
+  const shown = listCategories(data).filter((c) => !q || categoryMeta(data, c).title.toLowerCase().includes(q));
 
   return (
     <View style={styles.screen}>
@@ -65,7 +67,7 @@ export default function Categories() {
 
         <View style={styles.grid}>
           {shown.map((c) => {
-            const meta = CATEGORY_META[c];
+            const meta = categoryMeta(data, c);
             return (
               <Pressable
                 key={c}
@@ -77,17 +79,34 @@ export default function Categories() {
                 <Text style={styles.tileTitle} numberOfLines={2}>
                   {meta.title}
                 </Text>
-                <Text style={styles.tileCount}>{data?.[c]?.length ?? 0}</Text>
+                <Text style={styles.tileCount}>{recordsOf(data, c).length}</Text>
               </Pressable>
             );
           })}
         </View>
+
+        <Pressable
+          onPress={() => setAdding(true)}
+          style={({ pressed }) => [styles.addCategory, pressed && { opacity: 0.8 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Add category"
+          testID="categories-add"
+        >
+          <Ionicons name="add-circle-outline" size={24} color={colors.brandPrimary} />
+          <Text style={styles.addCategoryText}>Add Category</Text>
+        </Pressable>
 
         <View style={styles.info}>
           <Ionicons name="shield-checkmark" size={40} color={colors.success} />
           <Text style={styles.infoText}>Your data is encrypted and stored securely on your device.</Text>
         </View>
       </ScrollView>
+
+      <AddCategorySheet
+        visible={adding}
+        onClose={() => setAdding(false)}
+        onCreated={(id) => router.push({ pathname: "/category", params: { category: id } })}
+      />
     </View>
   );
 }
@@ -131,6 +150,19 @@ const useStyles = makeStyles((colors) => ({
   },
   tileTitle: { color: colors.onSurface, fontFamily: fonts.semibold, fontSize: 15, textAlign: "center" },
   tileCount: { color: colors.muted, fontFamily: fonts.semibold, fontSize: 14 },
+  addCategory: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: colors.brandSecondary,
+    borderRadius: 18,
+    paddingVertical: 16,
+    backgroundColor: colors.brandTertiary,
+  },
+  addCategoryText: { color: colors.brandPrimary, fontFamily: fonts.semibold, fontSize: 15 },
   info: { ...glassStyle(colors), flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 22, padding: 18 },
   infoText: { flex: 1, color: colors.onSurfaceTertiary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 20 },
 }));

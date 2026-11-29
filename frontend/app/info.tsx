@@ -82,6 +82,12 @@ const PAGES: Record<Page, { title: string; sections: Section[] }> = {
         body: "Tap the + in the middle of the bottom bar and pick a category, or open a category and tap + there.",
       },
       {
+        icon: "folder-open-outline",
+        tint: "#7C3AED",
+        title: "Your own categories",
+        body: "Categories tab → Add Category at the bottom. Name it, pick an icon and colour. To remove one, open it and tap the bin at the top (built-in categories can't be removed).",
+      },
+      {
         icon: "star-outline",
         tint: "#F59E0B",
         title: "Favorites",

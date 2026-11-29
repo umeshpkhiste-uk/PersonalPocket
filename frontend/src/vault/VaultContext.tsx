@@ -35,7 +35,16 @@ import { storage } from "@/src/services/storage";
 import { setThemePreference } from "@/src/theme";
 import type { ActionResult, VaultSettings, VaultStatus } from "@/src/types";
 import { genId } from "@/src/utils/helpers";
-import { buildSampleData, Category, VaultData, VaultRecord } from "@/src/vault/schema";
+import {
+  addCustomCategory,
+  buildSampleData,
+  CategoryId,
+  recordsOf,
+  removeCustomCategory,
+  VaultData,
+  VaultRecord,
+  withRecords,
+} from "@/src/vault/schema";
 
 export type { VaultSettings, VaultStatus };
 
@@ -121,9 +130,13 @@ interface VaultContextValue {
   lock: () => void;
   /** Call on user activity; resets the auto-lock timer. */
   markActive: () => void;
-  getRecord: (category: Category, id: string) => VaultRecord | undefined;
-  upsertRecord: (category: Category, record: VaultRecord) => Promise<void>;
-  deleteRecord: (category: Category, id: string) => Promise<void>;
+  getRecord: (category: CategoryId, id: string) => VaultRecord | undefined;
+  upsertRecord: (category: CategoryId, record: VaultRecord) => Promise<void>;
+  deleteRecord: (category: CategoryId, id: string) => Promise<void>;
+  /** Creates a user category; returns its id on success. */
+  addCategory: (input: { title: string; icon: string; tint: string }) => Promise<ActionResult & { id?: string }>;
+  /** Deletes a user category and all its items. */
+  deleteCategory: (id: CategoryId) => Promise<void>;
   updateSettings: (partial: Partial<VaultSettings>) => Promise<void>;
   exportVault: () => Promise<ActionResult>;
   checkPin: (pin: string) => Promise<boolean>;
@@ -345,15 +358,15 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
 
   // ---- CRUD ---------------------------------------------------------------
   const getRecord = useCallback(
-    (category: Category, id: string) => data?.[category].find((r) => r.id === id),
+    (category: CategoryId, id: string) => recordsOf(data, category).find((r) => r.id === id),
     [data],
   );
 
   const upsertRecord = useCallback(
-    async (category: Category, record: VaultRecord) => {
+    async (category: CategoryId, record: VaultRecord) => {
       if (!data) return;
       const now = new Date().toISOString();
-      const list = data[category];
+      const list = recordsOf(data, category);
       const existing = list.findIndex((r) => r.id === record.id);
       let nextList: VaultRecord[];
       if (existing >= 0) {
@@ -362,7 +375,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       } else {
         nextList = [{ ...record, id: record.id || genId(), createdAt: now, updatedAt: now }, ...list];
       }
-      const next = { ...data, [category]: nextList };
+      const next = withRecords(data, category, nextList);
       setData(next);
       await persistData(next);
     },
@@ -370,9 +383,31 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   );
 
   const deleteRecord = useCallback(
-    async (category: Category, id: string) => {
+    async (category: CategoryId, id: string) => {
       if (!data) return;
-      const next = { ...data, [category]: data[category].filter((r) => r.id !== id) };
+      const next = withRecords(data, category, recordsOf(data, category).filter((r) => r.id !== id));
+      setData(next);
+      await persistData(next);
+    },
+    [data, persistData],
+  );
+
+  const addCategory = useCallback(
+    async (input: { title: string; icon: string; tint: string }): Promise<ActionResult & { id?: string }> => {
+      if (!data) return { ok: false, message: "Vault is locked." };
+      const res = addCustomCategory(data, input);
+      if (!res.ok) return res;
+      setData(res.data);
+      await persistData(res.data);
+      return { ok: true, message: "Category added", id: res.id };
+    },
+    [data, persistData],
+  );
+
+  const deleteCategory = useCallback(
+    async (id: CategoryId) => {
+      if (!data) return;
+      const next = removeCustomCategory(data, id);
       setData(next);
       await persistData(next);
     },
@@ -536,6 +571,8 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     getRecord,
     upsertRecord,
     deleteRecord,
+    addCategory,
+    deleteCategory,
     updateSettings,
     exportVault,
     checkPin,

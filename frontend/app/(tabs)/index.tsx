@@ -12,7 +12,7 @@ import { AppLogo } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { allRecords } from "@/src/utils/helpers";
-import { ALL_CATEGORIES, CATEGORY_META, getSummary } from "@/src/vault/schema";
+import { categoryMeta, getSummary, listCategories, recordsOf } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
 
 export default function Home() {
@@ -25,13 +25,13 @@ export default function Home() {
   const all = useMemo(() => allRecords(data), [data]);
 
   const favorites = all.filter((i) => i.record.favorite).length;
-  const usedCategories = ALL_CATEGORIES.filter((c) => (data?.[c]?.length ?? 0) > 0).length;
+  const usedCategories = listCategories(data).filter((c) => recordsOf(data, c).length > 0).length;
 
   const q = query.trim().toLowerCase();
   const list = q
     ? all.filter(({ category, record }) => {
         const s = getSummary(category, record);
-        return `${s.title} ${s.subtitle} ${CATEGORY_META[category].title}`.toLowerCase().includes(q);
+        return `${s.title} ${s.subtitle} ${categoryMeta(data, category).title}`.toLowerCase().includes(q);
       })
     : all.slice(0, 5);
 

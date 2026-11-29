@@ -1,12 +1,10 @@
 import { useLocalSearchParams } from "expo-router";
 
 import { CategoryScreen } from "@/src/components/records/CategoryScreen";
-import { Category } from "@/src/vault/schema";
+import { CategoryId } from "@/src/vault/schema";
 
-// Generic pushed (non-tab) category list — used from the Home dashboard
-// for categories that don't have their own bottom tab (Notes, API & SSH
-// Keys, Identity & IDs, Software Licenses).
+// Category list screen, opened from the Categories tab (built-in and user-created categories).
 export default function CategoryRoute() {
-  const { category } = useLocalSearchParams<{ category: Category }>();
+  const { category } = useLocalSearchParams<{ category: CategoryId }>();
   return <CategoryScreen category={category} showBack />;
 }

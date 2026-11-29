@@ -4,10 +4,11 @@ import { Pressable, Text, View } from "react-native";
 import { fonts } from "@/src/typography";
 import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { formatCurrency, initials } from "@/src/utils/format";
-import { CATEGORY_META, Category, getSummary, VaultRecord } from "@/src/vault/schema";
+import { categoryMeta, CategoryId, getSummary, VaultRecord } from "@/src/vault/schema";
+import { useVault } from "@/src/vault/VaultContext";
 
 interface RecordCardProps {
-  category: Category;
+  category: CategoryId;
   record: VaultRecord;
   icon: string;
   onPress: () => void;
@@ -17,7 +18,8 @@ export function RecordCard({ category, record, icon, onPress }: RecordCardProps)
   const styles = useStyles();
   const { colors } = useTheme();
   const s = getSummary(category, record);
-  const tint = CATEGORY_META[category].tint;
+  const { data } = useVault();
+  const tint = categoryMeta(data, category).tint;
 
   return (
     <Pressable

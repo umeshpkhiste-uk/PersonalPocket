@@ -14,7 +14,7 @@ import { goBack } from "@/src/navigation";
 import { glassStyle, makeStyles, useTheme } from "@/src/theme";
 import { formatCurrency, formatDate, initials } from "@/src/utils/format";
 import { isWebsite, toWebUrl } from "@/src/utils/validators";
-import { CATEGORY_META, Category, CustomField, getFields, getSummary, subtypeLabel } from "@/src/vault/schema";
+import { categoryMeta, CategoryId, CustomField, getFields, getSummary, subtypeLabel } from "@/src/vault/schema";
 import { useVault } from "@/src/vault/VaultContext";
 
 const CURRENCY_KEYS = new Set(["balance", "principal", "amount", "currentValue", "emi", "outstanding"]);
@@ -24,12 +24,12 @@ export default function Detail() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { category, id } = useLocalSearchParams<{ category: Category; id: string }>();
-  const { getRecord, deleteRecord, upsertRecord } = useVault();
+  const { category, id } = useLocalSearchParams<{ category: CategoryId; id: string }>();
+  const { data, getRecord, deleteRecord, upsertRecord } = useVault();
   const [confirm, setConfirm] = useState(false);
 
   const record = getRecord(category, id);
-  const meta = CATEGORY_META[category];
+  const meta = categoryMeta(data, category);
 
   if (!record) {
     return (

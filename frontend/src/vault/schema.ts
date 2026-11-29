@@ -1,6 +1,6 @@
 // Record model, per-type field schema, display helpers and sample data.
 
-import { genId } from "../utils/helpers";
+import { genId } from "../utils/id";
 
 export type Category =
   | "credentials"
@@ -20,7 +20,22 @@ export interface VaultRecord {
   [key: string]: any;
 }
 
+/** A category the user created (stored, encrypted, inside the vault). */
+export interface CustomCategoryDef {
+  id: string;
+  title: string;
+  icon: string;
+  tint: string;
+  createdAt: string;
+}
+
+/** Built-in category ids are fixed; custom ones are generated ("c_…"). */
+export type CategoryId = Category | string;
+
 export interface VaultData {
+  customCategories?: CustomCategoryDef[];
+  /** Records of custom categories, keyed by category id. */
+  customRecords?: Record<string, VaultRecord[]>;
   credentials: VaultRecord[];
   banking: VaultRecord[];
   investments: VaultRecord[];
@@ -101,8 +116,8 @@ export const SUBTYPES: Record<Category, SubtypeDef[]> = {
   licenses: [],
 };
 
-export function subtypeLabel(category: Category, value?: string): string {
-  const match = SUBTYPES[category].find((s) => s.value === value);
+export function subtypeLabel(category: CategoryId, value?: string): string {
+  const match = subtypesOf(category).find((s) => s.value === value);
   return match?.label ?? "";
 }
 
@@ -122,7 +137,8 @@ const NOTES: FieldDef = {
   placeholder: "Add any extra details worth remembering",
 };
 
-export function getFields(category: Category, subtype?: string): FieldDef[] {
+export function getFields(category: CategoryId, subtype?: string): FieldDef[] {
+  if (!isBuiltinCategory(category)) return CUSTOM_FIELDS;
   if (category === "credentials") {
     return [
       { key: "serviceName", label: "Service or Institution", type: "text", placeholder: "e.g. HDFC NetBanking" },
@@ -296,7 +312,8 @@ export function getFields(category: Category, subtype?: string): FieldDef[] {
   ];
 }
 
-export function requiredKey(category: Category): string {
+export function requiredKey(category: CategoryId): string {
+  if (!isBuiltinCategory(category)) return "title";
   if (category === "credentials") return "serviceName";
   if (category === "banking") return "institution";
   if (category === "investments") return "provider"; // shares uses broker; handled in form
@@ -315,7 +332,10 @@ export interface RecordSummary {
   negative?: boolean;
 }
 
-export function getSummary(category: Category, rec: VaultRecord): RecordSummary {
+export function getSummary(category: CategoryId, rec: VaultRecord): RecordSummary {
+  if (!isBuiltinCategory(category)) {
+    return { title: rec.title || "Untitled", subtitle: rec.username || rec.website || "" };
+  }
   if (category === "credentials") {
     return { title: rec.serviceName || "Untitled", subtitle: rec.username || "No username" };
   }
@@ -504,4 +524,90 @@ export function emptyData(): VaultData {
     identity: [],
     licenses: [],
   };
+}
+
+// ---------------------------------------------------------------------------
+// Built-in + user-created categories
+// ---------------------------------------------------------------------------
+export interface CategoryMeta {
+  title: string;
+  singular: string;
+  icon: string;
+  tint: string;
+}
+
+/** Fields for items in a user-created category; users can still add their own fields per item. */
+const CUSTOM_FIELDS: FieldDef[] = [
+  { key: "title", label: "Title", type: "text", placeholder: "e.g. Gym membership" },
+  { key: "username", label: "Username / ID", type: "text", optional: true, placeholder: "Member ID, email or username" },
+  { key: "password", label: "Password / Secret", type: "secret", optional: true, placeholder: "Password, PIN or code" },
+  { key: "website", label: "Website", type: "text", optional: true, placeholder: "example.com" },
+  NOTES,
+];
+
+/** Icons and colours offered when creating a category. */
+export const CUSTOM_CATEGORY_ICONS = [
+  "folder-outline", "card-outline", "home-outline", "car-outline", "medkit-outline", "school-outline",
+  "airplane-outline", "briefcase-outline", "cart-outline", "fitness-outline", "gift-outline", "wifi-outline",
+];
+export const CUSTOM_CATEGORY_TINTS = ["#2563EB", "#7C3AED", "#DB2777", "#DC2626", "#EA580C", "#D97706", "#16A34A", "#0891B2"];
+export const CATEGORY_NAME_MAX = 30;
+
+export function isBuiltinCategory(id: CategoryId): id is Category {
+  return Object.prototype.hasOwnProperty.call(CATEGORY_META, id);
+}
+
+/** Built-in categories first, then the user's own in the order they were created. */
+export function listCategories(data: VaultData | null | undefined): CategoryId[] {
+  return [...ALL_CATEGORIES, ...(data?.customCategories ?? []).map((c) => c.id)];
+}
+
+export function categoryMeta(data: VaultData | null | undefined, id: CategoryId): CategoryMeta {
+  if (isBuiltinCategory(id)) return CATEGORY_META[id];
+  const def = data?.customCategories?.find((c) => c.id === id);
+  return def
+    ? { title: def.title, singular: "Item", icon: def.icon, tint: def.tint }
+    : { title: "Unknown category", singular: "Item", icon: "folder-outline", tint: "#64748B" };
+}
+
+export function subtypesOf(id: CategoryId): SubtypeDef[] {
+  return isBuiltinCategory(id) ? SUBTYPES[id] : [];
+}
+
+export function recordsOf(data: VaultData | null | undefined, id: CategoryId): VaultRecord[] {
+  if (!data) return [];
+  return isBuiltinCategory(id) ? data[id] ?? [] : data.customRecords?.[id] ?? [];
+}
+
+/** New vault object with `id`'s records replaced. */
+export function withRecords(data: VaultData, id: CategoryId, list: VaultRecord[]): VaultData {
+  if (isBuiltinCategory(id)) return { ...data, [id]: list };
+  return { ...data, customRecords: { ...(data.customRecords ?? {}), [id]: list } };
+}
+
+/** Validates and adds a user category. Names must be unique (case-insensitive), built-ins included. */
+export function addCustomCategory(
+  data: VaultData,
+  input: { title: string; icon: string; tint: string },
+  now = new Date(),
+): { ok: true; data: VaultData; id: string } | { ok: false; message: string } {
+  const title = input.title.trim().replace(/\s+/g, " ");
+  if (!title) return { ok: false, message: "Give the category a name." };
+  if (title.length > CATEGORY_NAME_MAX) return { ok: false, message: `Keep the name under ${CATEGORY_NAME_MAX} characters.` };
+  const taken = listCategories(data).some((id) => categoryMeta(data, id).title.toLowerCase() === title.toLowerCase());
+  if (taken) return { ok: false, message: `You already have a "${title}" category.` };
+  const id = `c_${genId()}`;
+  const def: CustomCategoryDef = { id, title, icon: input.icon, tint: input.tint, createdAt: now.toISOString() };
+  return {
+    ok: true,
+    id,
+    data: { ...data, customCategories: [...(data.customCategories ?? []), def], customRecords: { ...(data.customRecords ?? {}), [id]: [] } },
+  };
+}
+
+/** Removes a user category and its items. Built-in categories can't be removed. */
+export function removeCustomCategory(data: VaultData, id: CategoryId): VaultData {
+  if (isBuiltinCategory(id)) return data;
+  const { [id]: _removed, ...rest } = data.customRecords ?? {};
+  return { ...data, customCategories: (data.customCategories ?? []).filter((c) => c.id !== id), customRecords: rest };
 }
