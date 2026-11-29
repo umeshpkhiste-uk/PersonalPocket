@@ -208,13 +208,21 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     async (pin: string) => {
       const { salt, key, verifier } = await createPinCredentials(pin);
       keyRef.current = key;
-      webSessionSetKey(key);
 
-      await storage.secureSet(K_SALT, salt);
-      await storage.secureSet(K_VERIFIER, verifier);
-
+      // Save the vault before the PIN: if encryption or storage fails, no half-created vault is left
+      // behind (the app stays on setup instead of asking for a PIN that opens nothing).
       const sample = buildSampleData();
-      await persistData(sample);
+      try {
+        await persistData(sample);
+        await storage.secureSet(K_SALT, salt);
+        await storage.secureSet(K_VERIFIER, verifier);
+      } catch (e) {
+        keyRef.current = null;
+        await storage.secureRemove(K_SALT).catch(() => {});
+        await storage.secureRemove(K_VERIFIER).catch(() => {});
+        throw e;
+      }
+      webSessionSetKey(key);
       setData(sample);
 
       const nextSettings = {

@@ -8,6 +8,7 @@ import { PinPad, usePinPadFit } from "@/src/components/auth/PinPad";
 import { AppLogo } from "@/src/components/shared/ui";
 import { fonts } from "@/src/typography";
 import { makeStyles, useTheme } from "@/src/theme";
+import { logger } from "@/src/utils/logger";
 import { useVault } from "@/src/vault/VaultContext";
 
 export default function Setup() {
@@ -43,6 +44,13 @@ export default function Setup() {
     setBusy(true);
     try {
       await setupPin(entered);
+    } catch (e) {
+      logger.error("vault setup failed", e);
+      setErrorSignal((n) => n + 1);
+      setError("Couldn't create your vault on this device. Please try again.");
+      setPin("");
+      setStep("create");
+      setFirstPin("");
     } finally {
       setBusy(false);
     }

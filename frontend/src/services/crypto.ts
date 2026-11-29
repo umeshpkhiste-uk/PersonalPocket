@@ -4,6 +4,7 @@
 // - A SHA-256 verifier lets us validate a PIN without decrypting the vault.
 // Randomness comes from expo-crypto (CSPRNG); AES/PBKDF2 from crypto-js.
 
+import "./crypto-polyfill"; // must stay above crypto-js
 import CryptoJS from "crypto-js";
 import * as Crypto from "expo-crypto";
 
